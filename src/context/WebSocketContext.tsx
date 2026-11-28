@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
 import { useAuth } from './AuthContext';
+import { getWsUrl } from '../services/api';
 
 export interface ActivityNotification {
   name: string;
@@ -38,7 +39,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const wsRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
-    const wsUrl = `ws://127.0.0.1:8000/ws/trading/${token ? `?token=${token}` : ''}`;
+    const wsUrl = getWsUrl(token);
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
 
