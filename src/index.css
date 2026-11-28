@@ -1,0 +1,291 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background-color: #f8fafc;
+  color: #0f172a;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #10b981;
+}
+
+/* Scrollbar hiding utilities */
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+/* Silliq sahifa almashinuvi animatsiyasi (Transformsiz - matn 100% tiniq bo'ladi) */
+.page-enter {
+  animation: pageEnter 0.25s ease-out;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Reveal on scroll animations - Premium silliq paydo bo'lish */
+.reveal {
+  opacity: 0;
+  transition: opacity 650ms cubic-bezier(0.16, 1, 0.3, 1), transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-up {
+  transform: translateY(24px);
+}
+
+.reveal-left {
+  transform: translateX(-24px);
+}
+
+.reveal-right {
+  transform: translateX(24px);
+}
+
+.reveal-none {
+  transform: scale(0.97);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate(0, 0) scale(1) !important;
+  filter: none !important;
+  will-change: auto !important;
+}
+
+/* Silliq Navbar Entrance animatsiyasi (Loadingdan keyin yengil pastga tushishi) */
+@keyframes navbarEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-navbar-entrance {
+  animation: navbarEntrance 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Glow va Pulse effektlari */
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(220, 38, 38, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 35px rgba(220, 38, 38, 0.7);
+  }
+}
+
+.glow-red {
+  animation: pulseGlow 3s infinite ease-in-out;
+}
+
+/* Elementlar hover va dynamic ko'tarilishi */
+.interactive-card {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.interactive-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5), 0 0 20px -5px rgba(220, 38, 38, 0.15);
+}
+
+/* Floating animatsiya (Hero yoki ikonlar uchun) */
+@keyframes floating {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-float {
+  animation: floating 4s ease-in-out infinite;
+}
+
+/* Mobil responsiv jadvallar uchun silliq scroll */
+.table-responsive {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+/* ==========================================================================
+   OFFICIAL LEGAL DOCUMENT PRINT STYLESHEET (@media print)
+   Chop etish bosilganda toza oq qog'ozda rasmiy yuridik hujjat shaklida chiqishi
+   ========================================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 1.5cm 1.2cm 1.5cm 1.2cm;
+  }
+
+  /* 1. Global Reset for Paper Printing */
+  html, body, #root, .min-h-screen {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 10.5pt !important;
+    line-height: 1.5 !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* 2. Hide all interactive screen-only elements */
+  header,
+  footer,
+  nav,
+  button,
+  .print-hidden,
+  .no-print,
+  .sticky,
+  .fixed,
+  .blur,
+  .backdrop-blur-xl,
+  .backdrop-blur-md,
+  [role="dialog"] {
+    display: none !important;
+  }
+
+  /* 3. Document Sections Styling for Crisp Black/White Printing */
+  .oferta-print-root {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .oferta-card {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    margin-bottom: 1rem !important;
+    padding: 1.2rem !important;
+    border-radius: 8px !important;
+  }
+
+  .oferta-card h2,
+  .oferta-card h3 {
+    color: #0f172a !important;
+    font-weight: 800 !important;
+  }
+
+  .oferta-card p,
+  .oferta-card span,
+  .oferta-card li {
+    color: #334155 !important;
+  }
+
+  .oferta-card strong {
+    color: #0f172a !important;
+  }
+
+  .oferta-badge {
+    background: #f1f5f9 !important;
+    border: 1px solid #94a3b8 !important;
+    color: #0f172a !important;
+  }
+
+  .oferta-hero {
+    background: #f8fafc !important;
+    border: 2px solid #0f172a !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    padding: 1.5rem !important;
+    border-radius: 8px !important;
+    page-break-after: avoid !important;
+    margin-bottom: 1.5rem !important;
+  }
+
+  .oferta-hero h1 {
+    color: #0f172a !important;
+  }
+
+  .oferta-hero p {
+    color: #334155 !important;
+  }
+
+  /* Risk warning on paper: clear high-visibility bordered box */
+  .oferta-risk-card {
+    background: #fffbeb !important;
+    border: 2px solid #b45309 !important;
+    color: #78350f !important;
+  }
+
+  .oferta-risk-card h2 {
+    color: #9a3412 !important;
+  }
+
+  .oferta-risk-card p,
+  .oferta-risk-card strong {
+    color: #7c2d12 !important;
+  }
+
+  /* Visible only on print */
+  .print-only {
+    display: block !important;
+  }
+}
+
+.print-only {
+  display: none;
+}
