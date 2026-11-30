@@ -47,7 +47,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [roleGoal, setRoleGoal] = useState<'INVESTOR' | 'TRADER'>('INVESTOR');
 
   // Investor branch state
-  const [investmentAmount, setInvestmentAmount] = useState<number>(500);
+  const [investmentAmount, setInvestmentAmount] = useState<number>(100);
 
   // Form registration state (for unauthenticated visitors)
   const [fullName, setFullName] = useState('');
@@ -325,7 +325,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                             Men Investorman
                           </h5>
                           <p className="text-xs text-[#9ca3af] mt-1 font-sans leading-relaxed">
-                            Sarmoya kiritib, umumiy savdolardan kunlik $50 – $150 ulush olmoqchiman.
+                            Umumiy AI savdo balansiga pul kiritib forex savdolarida ishtirok etishni hohlayman — minimal 100 000 UZS
                           </p>
                         </div>
                       </div>
@@ -352,7 +352,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                             Men Treyderman
                           </h5>
                           <p className="text-xs text-[#9ca3af] mt-1 font-sans leading-relaxed">
-                            100 000 so‘m to‘lab, 10 kun davomida jonli signallar va darsliklardan foydalanmoqchiman.
+                            AI signallarida foydalanmoqchiman / sohani 0 dan o‘rganmoqchiman
                           </p>
                         </div>
                       </div>
@@ -372,7 +372,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
                     {/* Quick Preset Chips */}
                     <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-3">
-                      {[100, 250, 500, 1000, 2500, 5000].map((amt) => (
+                      {[10, 50, 100, 250, 500, 1000].map((amt) => (
                         <button
                           key={amt}
                           type="button"
@@ -395,12 +395,12 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       </span>
                       <input
                         type="number"
-                        min="50"
-                        step="50"
+                        min="8"
+                        step="10"
                         value={investmentAmount}
-                        onChange={(e) => setInvestmentAmount(Math.max(50, Number(e.target.value) || 0))}
+                        onChange={(e) => setInvestmentAmount(Math.max(8, Number(e.target.value) || 0))}
                         className="w-full rounded-2xl border border-white/15 bg-[#0d0f15] py-3.5 pl-9 pr-4 text-base font-bold text-white font-mono focus:border-[#ff2a44] focus:outline-none focus:ring-1 focus:ring-[#ff2a44]"
-                        placeholder="Masalan: 500"
+                        placeholder="Masalan: 100"
                       />
                     </div>
                   </div>

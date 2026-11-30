@@ -58,7 +58,7 @@ export const TwoTracksSection: React.FC<TwoTracksSectionProps> = ({
                 Treyderman
               </h3>
               <p className="text-xs sm:text-sm text-[#9ca3af] mt-1.5 font-sans">
-                Signallar, darsliklar va tahlillardan foydalanaman.
+                AI signallarida foydalanmoqchiman / sohani 0 dan o‘rganmoqchiman
               </p>
 
               {/* Checklist */}
@@ -133,7 +133,7 @@ export const TwoTracksSection: React.FC<TwoTracksSectionProps> = ({
                 Investorman
               </h3>
               <p className="text-xs sm:text-sm text-[#9ca3af] mt-1.5 font-sans">
-                Mablag' kiritib, umumiy savdolardan daromad olaman.
+                Umumiy AI savdo balansiga pul kiritib forex savdolarida ishtirok etish — minimal 100 000 UZS
               </p>
 
               {/* Checklist */}
