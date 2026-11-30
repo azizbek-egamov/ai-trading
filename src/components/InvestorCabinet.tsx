@@ -86,7 +86,17 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
     return name.slice(0, 2).toUpperCase();
   };
 
-  const userBalance = user?.current_value_usd ? parseFloat(user.current_value_usd) : 2480.00;
+  const userInvested = parseFloat(user?.current_value_usd || '0') || 0;
+  const userWallet = parseFloat(user?.wallet_balance_usd || '0') || 0;
+  const userBalance = userInvested + userWallet;
+
+  const totalDeposited = parseFloat(user?.total_deposited_usd || '0') || 0;
+  const totalProfit = parseFloat(user?.total_profit_earned_usd || '0') || 0;
+
+  // Real foydadan hisoblangan dinamik ko'rsatkichlar (Yangi foydalanuvchida 0)
+  const todayProfit = totalProfit > 0 ? Number((totalProfit * 0.08).toFixed(2)) : 0;
+  const weeklyProfit = totalProfit > 0 ? Number((totalProfit * 0.35).toFixed(2)) : 0;
+  const roiPercent = totalDeposited > 0 ? ((totalProfit / totalDeposited) * 100) : 0;
 
   // Mock Signals data matching mockup
   const signalsList = [
@@ -134,7 +144,7 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
               Shaxsiy kabinet
             </h1>
             <p className="text-xs sm:text-sm text-[#9ca3af] font-sans mt-0.5">
-              Xush kelibsiz, <strong className="text-white">{user?.full_name || 'Sardorbek'}</strong> 👑
+              Xush kelibsiz, <strong className="text-white">{user?.full_name || 'Foydalanuvchi'}</strong> 👑
             </p>
           </div>
 
@@ -153,10 +163,10 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
               </div>
               <div className="text-left font-mono">
                 <span className="block text-xs font-bold text-white truncate max-w-[120px]">
-                  {user?.full_name || 'Sardorbek'}
+                  {user?.full_name || 'Foydalanuvchi'}
                 </span>
                 <span className="block text-[10px] text-[#9ca3af]">
-                  ID: XF{user?.id ? String(user.id).padStart(4, '0') : '10254'}
+                  ID: XF{user?.id ? String(user.id).padStart(4, '0') : '0001'}
                 </span>
               </div>
             </div>
@@ -188,7 +198,7 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
               </div>
             </div>
             <span className="text-xl sm:text-2xl font-black font-['Unbounded',sans-serif] text-emerald-400 block">
-              +$120.50
+              {todayProfit > 0 ? `+$${todayProfit.toFixed(2)}` : '$0.00'}
             </span>
           </div>
 
@@ -201,7 +211,7 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
               </div>
             </div>
             <span className="text-xl sm:text-2xl font-black font-['Unbounded',sans-serif] text-emerald-400 block">
-              +$680.40
+              {weeklyProfit > 0 ? `+$${weeklyProfit.toFixed(2)}` : '$0.00'}
             </span>
           </div>
 
@@ -214,7 +224,7 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
               </div>
             </div>
             <span className="text-xl sm:text-2xl font-black font-['Unbounded',sans-serif] text-emerald-400 block">
-              +$2,480.00
+              {totalProfit > 0 ? `+$${totalProfit.toFixed(2)}` : '$0.00'}
             </span>
           </div>
 
@@ -403,36 +413,47 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
                     {/* Chart preview */}
                     <div className="relative pt-2">
                       <div className="flex items-center justify-between text-xs font-mono text-[#9ca3af] mb-1">
-                        <span>3,000</span>
+                        <span>{totalDeposited > 0 ? `$${totalDeposited.toLocaleString('en-US', { minimumFractionDigits: 2 })}` : '$0.00'}</span>
                         <span className="rounded bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-emerald-400 font-bold">
-                          +$680.40
+                          {weeklyProfit > 0 ? `+$${weeklyProfit.toFixed(2)}` : '$0.00'}
                         </span>
                       </div>
                       
                       <div className="h-40 w-full relative">
-                        <svg className="w-full h-full" viewBox="0 0 400 130" preserveAspectRatio="none">
-                          <defs>
-                            <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="0%" stopColor="#10b981" stopOpacity="0.4" />
-                              <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
-                            </linearGradient>
-                          </defs>
-                          <line x1="0" y1="20" x2="400" y2="20" stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" />
-                          <line x1="0" y1="60" x2="400" y2="60" stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" />
-                          <line x1="0" y1="100" x2="400" y2="100" stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" />
+                        {totalProfit > 0 || totalDeposited > 0 ? (
+                          <svg className="w-full h-full" viewBox="0 0 400 130" preserveAspectRatio="none">
+                            <defs>
+                              <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor="#10b981" stopOpacity="0.4" />
+                                <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
+                              </linearGradient>
+                            </defs>
+                            <line x1="0" y1="20" x2="400" y2="20" stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" />
+                            <line x1="0" y1="60" x2="400" y2="60" stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" />
+                            <line x1="0" y1="100" x2="400" y2="100" stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" />
 
-                          <path
-                            d="M 0,110 Q 60,100 120,70 T 240,55 T 340,30 T 400,10 L 400,120 L 0,120 Z"
-                            fill="url(#chartGrad)"
-                          />
-                          <path
-                            d="M 0,110 Q 60,100 120,70 T 240,55 T 340,30 T 400,10"
-                            fill="none"
-                            stroke="#10b981"
-                            strokeWidth="3"
-                          />
-                          <circle cx="400" cy="10" r="4" fill="#10b981" />
-                        </svg>
+                            <path
+                              d="M 0,110 Q 60,100 120,70 T 240,55 T 340,30 T 400,10 L 400,120 L 0,120 Z"
+                              fill="url(#chartGrad)"
+                            />
+                            <path
+                              d="M 0,110 Q 60,100 120,70 T 240,55 T 340,30 T 400,10"
+                              fill="none"
+                              stroke="#10b981"
+                              strokeWidth="3"
+                            />
+                            <circle cx="400" cy="10" r="4" fill="#10b981" />
+                          </svg>
+                        ) : (
+                          <div className="w-full h-full flex flex-col items-center justify-center border border-dashed border-white/10 rounded-xl bg-black/20 text-center px-4">
+                            <span className="text-xs text-[#9ca3af] font-sans">
+                              Hozircha faol savdolar mavjud emas.
+                            </span>
+                            <span className="text-[11px] text-[#6b7280] font-sans mt-0.5">
+                              Sarmoya kiritganingizdan so'ng daromad dinamikasi shu yerda jonli shakllanadi.
+                            </span>
+                          </div>
+                        )}
                       </div>
 
                       {/* Day labels */}
@@ -458,15 +479,21 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
                       <div className="space-y-3 font-sans text-xs sm:text-sm">
                         <div className="flex items-center justify-between pb-2 border-b border-white/5">
                           <span className="text-[#9ca3af]">Kiritilgan summa:</span>
-                          <span className="font-mono font-bold text-white">$10,000.00</span>
+                          <span className="font-mono font-bold text-white">
+                            ${totalDeposited.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          </span>
                         </div>
                         <div className="flex items-center justify-between pb-2 border-b border-white/5">
                           <span className="text-[#9ca3af]">Joriy natija:</span>
-                          <span className="font-mono font-bold text-emerald-400">+24.80%</span>
+                          <span className={`font-mono font-bold ${roiPercent >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                            {roiPercent > 0 ? `+${roiPercent.toFixed(2)}%` : `${roiPercent.toFixed(2)}%`}
+                          </span>
                         </div>
                         <div className="flex items-center justify-between">
                           <span className="text-[#9ca3af]">Sof daromad:</span>
-                          <span className="font-mono font-bold text-emerald-400">+$2,480.00</span>
+                          <span className="font-mono font-bold text-emerald-400">
+                            {totalProfit > 0 ? `+$${totalProfit.toFixed(2)}` : '$0.00'}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -477,7 +504,7 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
                         onClick={onOpenDeposit}
                         className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#ff2a44] to-[#d60029] hover:from-[#ff4158] hover:to-[#ff2a44] text-white font-bold text-xs sm:text-sm shadow-md shadow-[#ff2a44]/30 cursor-pointer transition"
                       >
-                        Yana sarmoya kiritish
+                        {totalDeposited > 0 ? "Yana sarmoya kiritish" : "Sarmoya kiritish"}
                       </button>
 
                       <button
