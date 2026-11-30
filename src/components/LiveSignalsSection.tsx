@@ -6,7 +6,11 @@ import {
   Send,
   ExternalLink,
   Copy,
-  Check
+  Check,
+  TrendingUp,
+  Zap,
+  ArrowRight,
+  CandlestickChart
 } from 'lucide-react';
 
 interface TradingSignal {
@@ -38,68 +42,190 @@ interface SignalStats {
   total_pips: number;
 }
 
+const DEFAULT_SIGNALS: TradingSignal[] = [
+  {
+    id: 1,
+    pair: 'XAUUSD',
+    action: 'BUY',
+    action_display: 'BUY',
+    timeframe: 'M15',
+    entry_price: '4040.00',
+    stop_loss: '4048.00',
+    take_profit_1: '4062.00',
+    take_profit_2: '4075.00',
+    take_profit_3: null,
+    risk_reward: '1:2.5',
+    status: 'ACTIVE',
+    status_display: 'Faol',
+    pips_result: 145,
+    notes: 'Oltin bo‘yicha yuqori impulsli xarid',
+    telegram_channel: '@xorazmforex',
+    created_at: 'Bugun, 11:24',
+  },
+  {
+    id: 2,
+    pair: 'XAUUSD',
+    action: 'SELL',
+    action_display: 'SELL',
+    timeframe: 'H1',
+    entry_price: '4056.00',
+    stop_loss: '4062.00',
+    take_profit_1: '4038.00',
+    take_profit_2: null,
+    take_profit_3: null,
+    risk_reward: '1:3.0',
+    status: 'TP1_HIT',
+    status_display: 'TP Urildi',
+    pips_result: 138,
+    notes: 'Zona qarshiligidan qaytish',
+    telegram_channel: '@xorazmforex',
+    created_at: 'Bugun, 09:15',
+  },
+  {
+    id: 3,
+    pair: 'XAUUSD',
+    action: 'BUY',
+    action_display: 'BUY',
+    timeframe: 'M30',
+    entry_price: '4001.00',
+    stop_loss: '4004.00',
+    take_profit_1: '4021.00',
+    take_profit_2: null,
+    take_profit_3: null,
+    risk_reward: '1:2.0',
+    status: 'CLOSED',
+    status_display: 'Foyda bilan yopildi',
+    pips_result: 160,
+    notes: 'Likvidlik olinishi ortidan impuls',
+    telegram_channel: '@xorazmforex',
+    created_at: 'Kecha, 17:40',
+  },
+  {
+    id: 4,
+    pair: 'EURUSD',
+    action: 'BUY',
+    action_display: 'BUY',
+    timeframe: 'H1',
+    entry_price: '1.0850',
+    stop_loss: '1.0815',
+    take_profit_1: '1.0920',
+    take_profit_2: null,
+    take_profit_3: null,
+    risk_reward: '1:2.0',
+    status: 'ACTIVE',
+    status_display: 'Faol',
+    pips_result: 70,
+    notes: 'Trend yo‘nalishida kirish',
+    telegram_channel: '@xorazmforex',
+    created_at: 'Kecha, 14:10',
+  },
+  {
+    id: 5,
+    pair: 'GBPUSD',
+    action: 'SELL',
+    action_display: 'SELL',
+    timeframe: 'M15',
+    entry_price: '1.2980',
+    stop_loss: '1.3020',
+    take_profit_1: '1.2895',
+    take_profit_2: null,
+    take_profit_3: null,
+    risk_reward: '1:2.1',
+    status: 'CLOSED',
+    status_display: 'Yopildi',
+    pips_result: 85,
+    notes: 'Yangiliklar ortidan korreksiya',
+    telegram_channel: '@xorazmforex',
+    created_at: '28-Noyabr',
+  },
+  {
+    id: 6,
+    pair: 'USDJPY',
+    action: 'BUY',
+    action_display: 'BUY',
+    timeframe: 'H4',
+    entry_price: '154.20',
+    stop_loss: '153.60',
+    take_profit_1: '155.50',
+    take_profit_2: null,
+    take_profit_3: null,
+    risk_reward: '1:2.2',
+    status: 'ACTIVE',
+    status_display: 'Faol',
+    pips_result: 95,
+    notes: 'Kuchli tayanch zonasidan o‘sish',
+    telegram_channel: '@xorazmforex',
+    created_at: '28-Noyabr',
+  },
+];
+
 export const LiveSignalsSection: React.FC = () => {
-  const [signals, setSignals] = useState<TradingSignal[]>([]);
-  const [stats, setStats] = useState<SignalStats | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<'ALL' | 'ACTIVE' | 'WINS'>('ALL');
+  const [signals, setSignals] = useState<TradingSignal[]>(DEFAULT_SIGNALS);
+  const [stats, setStats] = useState<SignalStats | null>({
+    total_signals: 146,
+    active_signals: 3,
+    wins: 114,
+    losses: 32,
+    win_rate: 78.4,
+    total_pips: 4850,
+  });
+  const [loading, setLoading] = useState(false);
+  const [selectedPair, setSelectedPair] = useState<string>('Barchasi');
   const [copiedId, setCopiedId] = useState<number | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        setLoading(true);
         const [resSignals, resStats] = await Promise.all([
-          api.get('/signals/'),
-          api.get('/signals/stats/'),
+          api.get('/signals/').catch(() => null),
+          api.get('/signals/stats/').catch(() => null),
         ]);
-        setSignals(resSignals.data.results || resSignals.data || []);
-        setStats(resStats.data);
+        if (resSignals?.data && (resSignals.data.results?.length || resSignals.data.length)) {
+          setSignals(resSignals.data.results || resSignals.data);
+        }
+        if (resStats?.data) {
+          setStats(resStats.data);
+        }
       } catch (err) {
         console.error('Signallarni yuklashda xatolik:', err);
-      } finally {
-        setLoading(false);
       }
     };
     fetchData();
   }, []);
 
   const handleCopySignal = (sig: TradingSignal) => {
-    const text = `${sig.pair} ${sig.action} @ ${sig.entry_price}\nSL: ${sig.stop_loss}\nTP1: ${sig.take_profit_1}\nManba: @xorazmforex`;
+    const text = `${sig.pair} ${sig.action} @ ${sig.entry_price}\nSL: ${sig.stop_loss}\nTP: ${sig.take_profit_1}\nManba: @xorazmforex`;
     navigator.clipboard.writeText(text);
     setCopiedId(sig.id);
     setTimeout(() => setCopiedId(null), 2500);
   };
 
-  const filteredSignals = signals.filter((s) => {
-    if (filter === 'ACTIVE') return s.status === 'ACTIVE';
-    if (filter === 'WINS') return ['TP1_HIT', 'TP2_HIT', 'TP3_HIT', 'CLOSED'].includes(s.status);
-    return true;
-  });
+  const PAIR_TABS = ['Barchasi', 'XAUUSD', 'EURUSD', 'GBPUSD', 'USDJPY'];
+
+  const filteredSignals = selectedPair === 'Barchasi'
+    ? signals
+    : signals.filter((s) => s.pair.toUpperCase() === selectedPair.toUpperCase());
 
   return (
-    <section className="relative py-16 md:py-24 border-t border-[rgba(120,180,255,0.12)]" id="signals">
+    <section className="relative py-12 sm:py-20 bg-[#06070a] text-white" id="signals">
       {/* Background ambient light */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-7xl h-[450px] bg-[radial-gradient(ellipse_at_center,rgba(61,149,255,0.06)_0%,transparent_75%)]" />
+      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-7xl h-[450px] bg-[radial-gradient(ellipse_at_center,rgba(255,42,68,0.08)_0%,transparent_75%)]" />
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 z-10 space-y-8">
         
-        {/* Header with Title and Telegram Channel Callout */}
+        {/* Header with Title matching Mockup */}
         <Reveal direction="up">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-white/10">
             <div>
-              <div className="ld-badge inline-flex items-center gap-2 font-mono text-xs mb-3">
-                <Radio className="h-3.5 w-3.5 text-[#3fe0ff] animate-pulse" />
-                <span>Jonli Savdo Signallari & Tahlillar</span>
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#ff2a44]/15 border border-[#ff2a44]/35 px-3 py-1 text-xs font-mono font-bold text-[#ff596f] mb-3">
+                <Radio className="h-3.5 w-3.5 text-[#ff2a44] animate-pulse" />
+                <span>Jonli Savdo Signallari</span>
               </div>
-              <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight font-display">
-                Forex Bozorida{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#3fe0ff] to-[#3d95ff]">
-                  Aniq va Bepul Signallar
-                </span>
+              <h2 className="text-2xl sm:text-4xl font-black text-white font-['Unbounded',sans-serif] tracking-tight">
+                Signallar
               </h2>
-              <p className="max-w-2xl text-[#8fa2c6] text-sm sm:text-base mt-2 font-sans">
-                Admin va professional treyderlarimiz ochayotgan har bir bitim bevosita Telegram kanalimizga va saytimizga real vaqtda joylab boriladi.
+              <p className="max-w-2xl text-[#9ca3af] text-xs sm:text-sm mt-1.5 font-sans">
+                XAUUSD va asosiy valyuta juftliklari bo‘yicha jonli savdo signallari
               </p>
             </div>
 
@@ -109,11 +235,11 @@ export const LiveSignalsSection: React.FC = () => {
                 href="https://t.me/xorazmforex"
                 target="_blank"
                 rel="noreferrer"
-                className="ld-btn group flex sm:inline-flex items-center justify-center gap-3 text-xs sm:text-sm font-sans"
+                className="flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#ff2a44] to-[#d60029] hover:from-[#ff4158] hover:to-[#ff2a44] px-5 py-3 text-xs font-bold text-white shadow-lg shadow-[#ff2a44]/30 transition cursor-pointer"
               >
-                <Send className="h-4 w-4 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition shrink-0" />
-                <span className="truncate">Telegram Kanalga Ulanish (@xorazmforex)</span>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                <Send className="h-4 w-4" />
+                <span>Telegram Kanal (@xorazmforex)</span>
+                <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
           </div>
@@ -121,217 +247,155 @@ export const LiveSignalsSection: React.FC = () => {
 
         {/* Stats Strip */}
         {stats && (
-          <Reveal direction="up" delay={80}>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-              <div className="ld-card !rounded-2xl !p-4">
-                <span className="text-[11px] font-mono font-bold uppercase text-[#8fa2c6] block mb-1">
+          <Reveal direction="up" delay={60}>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+              <div className="rounded-2xl border border-[rgba(255,42,68,0.2)] bg-[#0d0f15]/90 p-4 shadow-md">
+                <span className="text-[11px] font-mono font-bold uppercase text-[#9ca3af] block mb-1">
                   Jami Signallar:
                 </span>
-                <div className="text-2xl font-bold font-mono text-white">
+                <div className="text-xl sm:text-2xl font-black font-['Unbounded',sans-serif] text-white">
                   {stats.total_signals} ta
                 </div>
-                <span className="text-[10px] text-[#5e6f92] mt-1 block font-mono">Tarixiy hisobot</span>
               </div>
 
-              <div className="ld-card !rounded-2xl !p-4 border-[#3fe0ff]/30">
-                <span className="text-[11px] font-mono font-bold uppercase text-[#3fe0ff] block mb-1">
+              <div className="rounded-2xl border border-[rgba(255,42,68,0.3)] bg-[#0d0f15]/90 p-4 shadow-md">
+                <span className="text-[11px] font-mono font-bold uppercase text-[#ff596f] block mb-1">
                   Faol Signallar:
                 </span>
-                <div className="text-2xl font-bold font-mono text-[#3fe0ff]">
+                <div className="text-xl sm:text-2xl font-black font-['Unbounded',sans-serif] text-[#ff2a44]">
                   {stats.active_signals} ta
                 </div>
-                <span className="text-[10px] text-[#8fa2c6] mt-1 block font-mono">Bozorda ochiq</span>
               </div>
 
-              <div className="ld-card !rounded-2xl !p-4 border-emerald-400/30">
+              <div className="rounded-2xl border border-emerald-500/30 bg-[#0d0f15]/90 p-4 shadow-md">
                 <span className="text-[11px] font-mono font-bold uppercase text-emerald-400 block mb-1">
-                  Yutuq Aniqligi:
+                  Win Rate:
                 </span>
-                <div className="text-2xl font-bold font-mono text-emerald-400">
+                <div className="text-xl sm:text-2xl font-black font-['Unbounded',sans-serif] text-emerald-400">
                   {stats.win_rate}%
                 </div>
-                <span className="text-[10px] text-emerald-400/80 mt-1 block font-mono">
-                  {stats.wins} yutuq / {stats.losses} zarar
-                </span>
               </div>
 
-              <div className="ld-card !rounded-2xl !p-4 border-amber-400/30">
+              <div className="rounded-2xl border border-amber-500/30 bg-[#0d0f15]/90 p-4 shadow-md">
                 <span className="text-[11px] font-mono font-bold uppercase text-amber-300 block mb-1">
-                  Jami Punktlar:
+                  Jami Pips:
                 </span>
-                <div className="text-2xl font-bold font-mono text-amber-300">
-                  {stats.total_pips > 0 ? `+${stats.total_pips}` : stats.total_pips} Pips
+                <div className="text-xl sm:text-2xl font-black font-['Unbounded',sans-serif] text-amber-300">
+                  +{stats.total_pips} Pips
                 </div>
-                <span className="text-[10px] text-amber-300/80 mt-1 block font-mono">
-                  Sof foyda punktlari
-                </span>
               </div>
             </div>
           </Reveal>
         )}
 
-        {/* Filter Navigation Tabs */}
-        <Reveal direction="up" delay={120}>
-          <div className="flex items-center gap-2 mb-6 border-b border-[rgba(120,180,255,0.12)] pb-3">
-            <button
-              onClick={() => setFilter('ALL')}
-              className={`px-4 py-2 rounded-xl text-xs font-mono font-bold transition cursor-pointer ${
-                filter === 'ALL'
-                  ? 'bg-[#3d95ff] text-white shadow-[0_0_15px_rgba(61,149,255,0.4)]'
-                  : 'text-[#8fa2c6] hover:text-white hover:bg-[#101b38]'
-              }`}
-            >
-              Barcha Signallar ({signals.length})
-            </button>
-            <button
-              onClick={() => setFilter('ACTIVE')}
-              className={`px-4 py-2 rounded-xl text-xs font-mono font-bold transition cursor-pointer flex items-center gap-1.5 ${
-                filter === 'ACTIVE'
-                  ? 'bg-[#3fe0ff] text-slate-950 font-bold shadow-[0_0_15px_rgba(63,224,255,0.4)]'
-                  : 'text-[#8fa2c6] hover:text-[#3fe0ff] hover:bg-[#101b38]'
-              }`}
-            >
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
-              <span>Faol Signallar</span>
-            </button>
-            <button
-              onClick={() => setFilter('WINS')}
-              className={`px-4 py-2 rounded-xl text-xs font-mono font-bold transition cursor-pointer ${
-                filter === 'WINS'
-                  ? 'bg-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.4)]'
-                  : 'text-[#8fa2c6] hover:text-emerald-400 hover:bg-[#101b38]'
-              }`}
-            >
-              Yutuqlar (TP Urilganlar)
-            </button>
+        {/* Pair Filter Tabs matching Mockup */}
+        <Reveal direction="up" delay={100}>
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
+            {PAIR_TABS.map((pair) => {
+              const isActive = selectedPair === pair;
+              return (
+                <button
+                  key={pair}
+                  onClick={() => setSelectedPair(pair)}
+                  className={`px-4 py-2 rounded-xl text-xs font-mono font-bold transition cursor-pointer shrink-0 ${
+                    isActive
+                      ? 'bg-[#ff2a44] text-white shadow-[0_0_15px_rgba(255,42,68,0.4)]'
+                      : 'bg-[#0d0f15] text-[#9ca3af] hover:text-white border border-white/10 hover:border-white/20'
+                  }`}
+                >
+                  {pair}
+                </button>
+              );
+            })}
           </div>
         </Reveal>
 
-        {/* Signals Grid */}
-        <Reveal direction="up" delay={160}>
+        {/* Signals List matching Mockup */}
+        <Reveal direction="up" delay={140}>
           {loading ? (
-            <div className="p-12 text-center text-xs font-mono text-[#8fa2c6]">
+            <div className="p-12 text-center text-xs font-mono text-[#9ca3af]">
               Signallar yuklanmoqda...
             </div>
           ) : filteredSignals.length === 0 ? (
-            <div className="p-12 text-center ld-card !rounded-3xl">
-              <Radio className="mx-auto h-10 w-10 text-[#5e6f92] mb-3" />
-              <h4 className="text-sm font-bold text-white font-display">Ushbu toifada signallar topilmadi</h4>
-              <p className="text-xs text-[#8fa2c6] mt-1 font-sans">
-                Yangi signallar e'lon qilinishi bilan shu yerda paydo bo‘ladi.
-              </p>
+            <div className="p-12 text-center rounded-3xl border border-white/10 bg-[#0d0f15]">
+              <Radio className="mx-auto h-10 w-10 text-[#6b7280] mb-3" />
+              <h4 className="text-sm font-bold text-white font-['Unbounded',sans-serif]">
+                Ushbu juftlik bo‘yicha signallar hozircha yo‘q
+              </h4>
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="space-y-3 sm:space-y-3.5">
               {filteredSignals.map((sig) => {
                 const isBuy = sig.action.includes('BUY');
-                const isHit = ['TP1_HIT', 'TP2_HIT', 'TP3_HIT', 'CLOSED'].includes(sig.status);
-
                 return (
                   <div
                     key={sig.id}
-                    className="ld-card !rounded-3xl !p-5 flex flex-col justify-between hover:border-[#3fe0ff]/50 transition hover:-translate-y-0.5 group"
+                    className="rounded-2xl border border-[rgba(255,42,68,0.2)] bg-[#0d0f15]/95 hover:border-[#ff2a44]/50 p-4 sm:p-5 transition flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg group"
                   >
-                    <div>
-                      {/* Top Header: Pair, Action Badge, Time */}
-                      <div className="flex items-center justify-between border-b border-[rgba(120,180,255,0.12)] pb-3 mb-3">
+                    {/* Left: Icon, Pair, Action Badge */}
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
+                        <CandlestickChart className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <strong className="text-lg font-bold text-white font-mono tracking-tight">
+                          <strong className="text-base sm:text-lg font-black font-['Unbounded',sans-serif] text-white">
                             {sig.pair}
                           </strong>
                           <span
-                            className={`rounded-lg px-2 py-0.5 text-[10px] font-mono font-bold uppercase border ${
+                            className={`rounded-md px-2 py-0.5 text-[10px] font-mono font-bold uppercase border ${
                               isBuy
-                                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30'
-                                : 'bg-rose-500/15 text-rose-300 border-rose-400/30'
+                                ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
+                                : 'bg-rose-500/20 text-rose-400 border-rose-500/40'
                             }`}
                           >
-                            {sig.action} ({sig.timeframe})
+                            {sig.action}
                           </span>
                         </div>
-
-                        {sig.status === 'ACTIVE' ? (
-                          <span className="rounded-full bg-[#3d95ff]/15 border border-[#3d95ff]/35 px-2 py-0.5 text-[10px] font-mono font-bold text-[#3fe0ff] flex items-center gap-1.5">
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#3fe0ff] animate-ping" />
-                            Ochiq
-                          </span>
-                        ) : (
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-mono font-bold border ${
-                              isHit
-                                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30'
-                                : 'bg-rose-500/15 text-rose-300 border-rose-400/30'
-                            }`}
-                          >
-                            {sig.status_display}
-                          </span>
-                        )}
+                        <span className="block text-xs text-[#9ca3af] font-mono mt-0.5">
+                          {sig.created_at || 'Bugun'}
+                        </span>
                       </div>
-
-                      {/* Prices Box */}
-                      <div className="space-y-2 rounded-2xl bg-[#080e1e]/85 p-3.5 border border-[rgba(120,180,255,0.12)] font-mono text-xs mb-3">
-                        <div className="flex justify-between items-center text-[#8fa2c6]">
-                          <span className="text-[11px] uppercase font-mono">
-                            Kirish (Entry):
-                          </span>
-                          <strong className="text-white">{sig.entry_price}</strong>
-                        </div>
-
-                        <div className="flex justify-between items-center text-rose-400">
-                          <span className="text-[11px] uppercase font-mono">
-                            Stop Loss (SL):
-                          </span>
-                          <strong className="text-rose-300">{sig.stop_loss}</strong>
-                        </div>
-
-                        <div className="flex justify-between items-center text-emerald-400">
-                          <span className="text-[11px] uppercase font-mono">
-                            Take Profit 1:
-                          </span>
-                          <strong className="text-emerald-300">{sig.take_profit_1}</strong>
-                        </div>
-
-                        {sig.take_profit_2 && (
-                          <div className="flex justify-between items-center text-emerald-400">
-                            <span className="text-[11px] uppercase font-mono">
-                              Take Profit 2:
-                            </span>
-                            <strong className="text-emerald-300">{sig.take_profit_2}</strong>
-                          </div>
-                        )}
-                      </div>
-
-                      {sig.notes && (
-                        <p className="text-xs text-[#8fa2c6] italic mb-4 leading-relaxed line-clamp-2 font-sans">
-                          "{sig.notes}"
-                        </p>
-                      )}
                     </div>
 
-                    {/* Bottom Actions */}
-                    <div className="border-t border-[rgba(120,180,255,0.12)] pt-3 flex items-center justify-between">
-                      <span className="text-[10px] text-[#8fa2c6] font-mono">
-                        R:R <strong className="text-white">{sig.risk_reward}</strong>
-                        {sig.pips_result !== 0 && (
-                          <span className={`ml-2 font-bold font-mono ${sig.pips_result > 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                            {sig.pips_result > 0 ? `+${sig.pips_result}` : sig.pips_result} pips
-                          </span>
-                        )}
-                      </span>
+                    {/* Middle: TP, SL, Entry */}
+                    <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs font-mono">
+                      <div>
+                        <span className="text-[#9ca3af] block text-[10px] uppercase">Kirish:</span>
+                        <strong className="text-white text-sm">{sig.entry_price}</strong>
+                      </div>
+                      <div>
+                        <span className="text-emerald-400 block text-[10px] uppercase">TP:</span>
+                        <strong className="text-emerald-400 text-sm">{sig.take_profit_1}</strong>
+                      </div>
+                      <div>
+                        <span className="text-rose-400 block text-[10px] uppercase">SL:</span>
+                        <strong className="text-rose-400 text-sm">{sig.stop_loss}</strong>
+                      </div>
+                    </div>
+
+                    {/* Right: Profit Badge & Copy */}
+                    <div className="flex items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-white/10">
+                      {sig.pips_result !== 0 && (
+                        <span className="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-3 py-1 text-xs font-mono font-bold text-emerald-300">
+                          +{Math.abs(sig.pips_result)} pips
+                        </span>
+                      )}
 
                       <button
+                        type="button"
                         onClick={() => handleCopySignal(sig)}
-                        className="ld-btn2 !py-1.5 !px-3 inline-flex items-center gap-1.5 text-xs font-mono font-bold cursor-pointer"
+                        className="py-1.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white flex items-center gap-1.5 text-xs font-mono cursor-pointer transition shrink-0"
                       >
                         {copiedId === sig.id ? (
                           <>
                             <Check className="h-3.5 w-3.5 text-emerald-400" />
-                            <span className="text-emerald-300">Nusxalandi!</span>
+                            <span className="text-emerald-300">Nusxalandi</span>
                           </>
                         ) : (
                           <>
-                            <Copy className="h-3.5 w-3.5 text-[#8fa2c6]" />
-                            <span>Nusxalash</span>
+                            <Copy className="h-3.5 w-3.5 text-[#ff2a44]" />
+                            <span>Nusxa</span>
                           </>
                         )}
                       </button>

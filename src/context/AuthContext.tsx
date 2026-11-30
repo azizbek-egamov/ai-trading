@@ -7,6 +7,10 @@ interface AuthContextType {
   token: string | null;
   isLoading: boolean;
   login: (phone: string, pass: string) => Promise<{ success: boolean; error?: string }>;
+  loginWithTelegram: (telegramData: any) => Promise<{ success: boolean; requires_phone?: boolean; error?: string }>;
+  updatePhone: (phone: string) => Promise<{ success: boolean; error?: string }>;
+  isPhonePromptOpen: boolean;
+  setIsPhonePromptOpen: (open: boolean) => void;
   register: (fullName: string, phone: string, pass: string, refCode?: string, onboarding?: any) => Promise<{ success: boolean; error?: string }>;
   saveOnboarding: (data: {
     goal: string;
@@ -28,11 +32,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(localStorage.getItem('xf_access_token'));
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isPhonePromptOpen, setIsPhonePromptOpen] = useState<boolean>(false);
 
   const fetchProfile = async () => {
     try {
       const res = await api.get('/users/profile/');
       setUser(res.data);
+      if (res.data?.has_real_phone === false) {
+        setIsPhonePromptOpen(true);
+      }
     } catch {
       setUser(null);
       localStorage.removeItem('xf_access_token');
@@ -64,9 +72,55 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem('xf_refresh_token', refresh);
       setToken(access);
       setUser(res.data.user);
+      if (res.data.user?.has_real_phone === false) {
+        setIsPhonePromptOpen(true);
+      }
       return { success: true };
     } catch (err: any) {
       const msg = err.response?.data?.detail || "Telefon raqami yoki parol noto‘g‘ri.";
+      return { success: false, error: msg };
+    }
+  };
+
+  const loginWithTelegram = async (telegramData: any) => {
+    try {
+      const refCode = localStorage.getItem('xf_ref') || undefined;
+      const res = await api.post('/users/auth/telegram/', {
+        ...telegramData,
+        ref_code: refCode,
+      });
+      const access = res.data.access;
+      const refresh = res.data.refresh;
+      localStorage.setItem('xf_access_token', access);
+      localStorage.setItem('xf_refresh_token', refresh);
+      setToken(access);
+      setUser(res.data.user);
+
+      const requiresPhone = !!res.data.requires_phone;
+      if (requiresPhone) {
+        setIsPhonePromptOpen(true);
+      }
+      return { success: true, requires_phone: requiresPhone };
+    } catch (err: any) {
+      const msg = err.response?.data?.error || err.response?.data?.detail || "Telegram orqali kirishda xatolik yuz berdi.";
+      return { success: false, error: msg };
+    }
+  };
+
+  const updatePhone = async (phone: string) => {
+    try {
+      const res = await api.post('/users/profile/update-phone/', { phone });
+      if (res.data?.access) {
+        localStorage.setItem('xf_access_token', res.data.access);
+        setToken(res.data.access);
+      }
+      if (res.data?.user) {
+        setUser(res.data.user);
+      }
+      setIsPhonePromptOpen(false);
+      return { success: true };
+    } catch (err: any) {
+      const msg = err.response?.data?.error || "Telefon raqamini saqlashda xatolik yuz berdi.";
       return { success: false, error: msg };
     }
   };
@@ -129,6 +183,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         token,
         isLoading,
         login,
+        loginWithTelegram,
+        updatePhone,
+        isPhonePromptOpen,
+        setIsPhonePromptOpen,
         register,
         saveOnboarding,
         logout,

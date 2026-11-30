@@ -12,6 +12,8 @@ import { Navbar } from './components/Navbar';
 import { LivePulseTicker } from './components/LivePulseTicker';
 import { LiveNotifications } from './components/LiveNotifications';
 import { HeroSection } from './components/HeroSection';
+import { TwoTracksSection } from './components/TwoTracksSection';
+import { RealResultsSection } from './components/RealResultsSection';
 import { InvestmentCalculator } from './components/InvestmentCalculator';
 import { TradersEcosystemCard } from './components/TradersEcosystemCard';
 import { HowItWorksSection } from './components/HowItWorksSection';
@@ -32,9 +34,10 @@ import { DepositModal } from './components/DepositModal';
 import { WithdrawModal } from './components/WithdrawModal';
 import { PropExamModal } from './components/PropExamModal';
 import { AllocateModal } from './components/AllocateModal';
+import { PhonePromptModal } from './components/PhonePromptModal';
 import { OfertaPage } from './pages/OfertaPage';
 
-import { CheckCircle2, AlertTriangle, X, Loader2, Lock, DollarSign, Zap } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, X, Loader2, Lock, DollarSign, Zap, Coins } from 'lucide-react';
 
 // Lazy loaded heavy components for optimal performance & code splitting
 const InvestorCabinet = lazy(() => import('./components/InvestorCabinet').then(m => ({ default: m.InvestorCabinet })));
@@ -58,22 +61,22 @@ const ProtectedServiceRoute: React.FC<{ children: React.ReactNode; onLogin: () =
   if (!isAuthenticated) {
     return (
       <div className="mx-auto max-w-xl py-24 px-4 text-center animate-fade-in relative z-10">
-        <div className="rounded-3xl border border-white/10 bg-[#0c1427]/85 backdrop-blur-xl p-8 sm:p-10 shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 -mt-8 -mr-8 w-36 h-36 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/25 shadow-lg mb-4">
+        <div className="rounded-3xl border border-[rgba(255,42,68,0.25)] bg-[#090b10]/95 backdrop-blur-xl p-8 sm:p-10 shadow-2xl relative overflow-hidden">
+          <div className="absolute top-0 right-0 -mt-8 -mr-8 w-36 h-36 bg-[#ff2a44]/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#ff2a44]/15 text-[#ff2a44] border border-[#ff2a44]/35 shadow-lg mb-4">
             <Lock className="h-8 w-8" />
           </div>
-          <span className="inline-block rounded-full bg-amber-500/10 border border-amber-500/30 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-300 mb-3 font-mono">
+          <span className="inline-block rounded-full bg-[#ff2a44]/15 border border-[#ff2a44]/35 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#ff596f] mb-3 font-mono">
             A'zolik talab qilinadi
           </span>
           <h3 className="text-2xl font-black text-white font-['Unbounded',sans-serif]">{title} bo‘limi yopiq</h3>
-          <p className="text-sm text-[#8fa2c6] mt-3 max-w-md mx-auto leading-relaxed">
+          <p className="text-sm text-[#9ca3af] mt-3 max-w-md mx-auto leading-relaxed font-sans">
             Ushbu xizmatdan to‘liq foydalanish uchun shaxsiy hisobingizga kiring yoki bepul ro‘yxatdan o‘ting.
           </p>
           <div className="mt-8 flex items-center justify-center gap-3">
             <button
               onClick={onLogin}
-              className="rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-8 py-3.5 text-xs font-bold text-white shadow-lg shadow-cyan-500/25 hover:from-cyan-400 hover:to-blue-500 cursor-pointer transition transform hover:-translate-y-0.5"
+              className="rounded-xl bg-gradient-to-r from-[#ff2a44] to-[#d60029] hover:from-[#ff4158] hover:to-[#ff2a44] px-8 py-3.5 text-xs font-bold text-white shadow-lg shadow-[#ff2a44]/30 cursor-pointer transition transform hover:-translate-y-0.5"
             >
               Tizimga Kirish
             </button>
@@ -88,7 +91,7 @@ const ProtectedServiceRoute: React.FC<{ children: React.ReactNode; onLogin: () =
 const AppContent: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, isPhonePromptOpen, setIsPhonePromptOpen } = useAuth();
   const { latestAlert, clearAlert } = useWebSocket();
   const { t } = useTranslation();
   const { setIsLoaded } = useLoading();
@@ -253,78 +256,48 @@ const AppContent: React.FC = () => {
       {/* Main Content Areas with smooth page transition */}
       <main className="flex-1 page-enter pb-16 md:pb-0" key={location.pathname}>
         <Routes>
-          {/* 1. Nafas Oluvchi, Toza va Zamonaviy Landing Page */}
+          {/* 1. XF AI Ultra-Clean Landing Page matching Mockup */}
           <Route
             path="/"
             element={
               <>
-                {/* 1. Hero Qismi va Jonli Ekotizim Statistikasi */}
+                {/* 1. Hero: AI headline, Cyber Bull, 4 stats */}
                 <HeroSection
                   pool={pool}
                   onOpenOnboarding={handleOpenOnboarding}
                   onOpenDeposit={() => handleOpenDeposit()}
-                  onGoToProp={() => {
-                    if (!isAuthenticated) {
-                      handleOpenOnboarding('TRADER');
-                    } else {
-                      navigate('/prop');
-                    }
-                  }}
-                  onGoToMarketplace={() => navigate('/traders')}
-                  onGoToSignals={() => {
-                    if (!isAuthenticated) {
-                      handleOpenAuth('login');
-                    } else {
-                      navigate('/signals');
-                    }
-                  }}
-                  onGoToAcademy={() => {
-                    if (!isAuthenticated) {
-                      handleOpenAuth('login');
-                    } else {
-                      navigate('/academy');
-                    }
-                  }}
                 />
 
-                {/* 2. Investorlar uchun: Shaffof Daromad Kalkulyatori (50/50 Model) */}
-                <section className="relative py-16 md:py-24 border-t border-[rgba(120,180,255,0.12)]">
-                  <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <InvestmentCalculator onOpenDeposit={() => handleOpenDeposit()} />
-                  </div>
-                </section>
-
-                {/* 3. Treyderlar uchun: Signallar/Akademiya va 100k Prop Imtihon */}
-                <TradersEcosystemCard
-                  onGoToSignals={() => {
+                {/* 2. // Siz uchun 2 yo'nalish // (Treyder 100k vs Investor Sarmoya) */}
+                <TwoTracksSection
+                  onSelectTrader={() => {
                     if (!isAuthenticated) {
-                      handleOpenAuth('login');
-                    } else {
-                      navigate('/signals');
-                    }
-                  }}
-                  onGoToAcademy={() => {
-                    if (!isAuthenticated) {
-                      handleOpenAuth('login');
-                    } else {
-                      navigate('/academy');
-                    }
-                  }}
-                  onOpenPropModal={() => {
-                    if (!isAuthenticated) {
-                      handleOpenAuth('login');
+                      handleOpenOnboarding('TRADER');
                     } else {
                       handleOpenPropModal();
                     }
                   }}
+                  onSelectInvestor={() => {
+                    if (!isAuthenticated) {
+                      handleOpenOnboarding('INVESTOR');
+                    } else {
+                      handleOpenDeposit();
+                    }
+                  }}
                 />
 
-                {/* 4. 3 Oddiy Qadamda Qanday Ishlaydi? */}
+                {/* 3. Real Natijalar (+48.75% green chart, 78.4% Win Rate, 146 trades) */}
+                <RealResultsSection />
+
+                {/* 4. Top Investorlar Leaderboard */}
+                <LeaderboardSection />
+
+                {/* 5. Qanday ishlaydi? 4-Step Horizontal Banner */}
                 <HowItWorksSection
                   onOpenRegister={() => handleOpenAuth('register')}
                 />
 
-                {/* 5. Ko'p Beriladigan Muhim Savollar (FAQ) */}
+                {/* 6. Ko'p Beriladigan Savollar (FAQ) */}
                 <FAQSection />
               </>
             }
@@ -370,18 +343,8 @@ const AppContent: React.FC = () => {
             }
           />
 
-          {/* 2. Prop-Trading Section Page (Faqat a'zolar uchun) */}
-          <Route
-            path="/prop"
-            element={
-              <ProtectedServiceRoute title="Prop Imtihon" onLogin={() => handleOpenAuth('login')}>
-                <div className="pt-6">
-                  <PropTradingSection onOpenPropModal={handleOpenPropModal} />
-                  <FeaturesSection />
-                </div>
-              </ProtectedServiceRoute>
-            }
-          />
+          {/* 2. Prop Route Redirect to Signals */}
+          <Route path="/prop" element={<Navigate to="/signals" replace />} />
 
           {/* 2.5 Traders Marketplace Page */}
           <Route
@@ -423,18 +386,18 @@ const AppContent: React.FC = () => {
                 </Suspense>
               ) : (
                 <div className="mx-auto max-w-md px-4 py-24 text-center relative z-10">
-                  <div className="rounded-3xl border border-white/10 bg-[#0c1427]/85 backdrop-blur-xl p-8 shadow-2xl relative overflow-hidden">
-                    <div className="absolute top-0 right-0 -mt-8 -mr-8 w-32 h-32 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none" />
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/25 mb-4 shadow-inner">
+                  <div className="rounded-3xl border border-[rgba(255,42,68,0.25)] bg-[#090b10]/95 backdrop-blur-xl p-8 shadow-2xl relative overflow-hidden">
+                    <div className="absolute top-0 right-0 -mt-8 -mr-8 w-32 h-32 bg-[#ff2a44]/10 rounded-full blur-2xl pointer-events-none" />
+                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#ff2a44]/15 text-[#ff2a44] border border-[#ff2a44]/35 mb-4 shadow-inner">
                       <Lock className="h-7 w-7" />
                     </div>
                     <h2 className="text-xl font-bold text-white mb-2 font-['Unbounded',sans-serif]">Kabinetga kirish</h2>
-                    <p className="text-xs sm:text-sm text-[#8fa2c6] mb-6 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#9ca3af] mb-6 leading-relaxed font-sans">
                       Investitsiya hisobingiz va daromadlaringizni kuzatish uchun tizimga kiring.
                     </p>
                     <button
                       onClick={() => handleOpenAuth('login')}
-                      className="w-full rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 py-3.5 text-xs font-bold text-white hover:from-cyan-400 hover:to-blue-500 transition shadow-lg shadow-cyan-500/25 cursor-pointer transform hover:-translate-y-0.5"
+                      className="w-full rounded-xl bg-gradient-to-r from-[#ff2a44] to-[#d60029] hover:from-[#ff4158] hover:to-[#ff2a44] py-3.5 text-xs font-bold text-white transition shadow-lg shadow-[#ff2a44]/30 cursor-pointer transform hover:-translate-y-0.5"
                     >
                       Kirish
                     </button>
@@ -524,30 +487,35 @@ const AppContent: React.FC = () => {
         onClose={() => setPropModalOpen(false)}
         onSuccess={() => {
           loadData();
-          alert("100 000 so‘mlik to‘lov chekingiz qabul qilindi! To‘lov tasdiqlanishi bilan kabinetingizga MT5 Demo login va parol chiqadi.");
+          alert("100 000 so‘mlik to‘lov chekingiz qabul qilindi! To‘lov tasdiqlanishi bilan signallar va darsliklar kabinetingizda ochiladi.");
         }}
+      />
+
+      <PhonePromptModal
+        isOpen={isPhonePromptOpen}
+        onClose={() => setIsPhonePromptOpen(false)}
       />
 
       {/* Mobile Quick Conversion Floating Bar (Tap-Tap-Tap) */}
       <div
         style={{ paddingBottom: 'calc(0.625rem + env(safe-area-inset-bottom, 0px))' }}
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#060a16]/95 border-t border-white/10 px-4 pt-2.5 backdrop-blur-xl flex items-center justify-between gap-2.5 shadow-[0_-10px_25px_rgba(0,0,0,0.85)]"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#06070a]/95 border-t border-[rgba(255,42,68,0.25)] px-4 pt-2.5 backdrop-blur-xl flex items-center justify-between gap-2.5 shadow-[0_-10px_25px_rgba(0,0,0,0.9)]"
       >
         <button
           type="button"
           onClick={() => handleOpenOnboarding('INVESTOR')}
-          className="flex-1 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 py-2.5 px-3 text-xs font-bold text-white shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-1.5 font-sans active:scale-95 transition cursor-pointer"
+          className="flex-1 rounded-xl bg-gradient-to-r from-[#ff2a44] to-[#d60029] py-2.5 px-3 text-xs font-bold text-white shadow-lg shadow-[#ff2a44]/30 flex items-center justify-center gap-1.5 font-sans active:scale-95 transition cursor-pointer"
         >
-          <DollarSign className="h-4 w-4" />
-          <span>Depozit Kiritish</span>
+          <Coins className="h-4 w-4" />
+          <span>Sarmoya Kiritish</span>
         </button>
         <button
           type="button"
           onClick={() => handleOpenOnboarding('TRADER')}
-          className="flex-1 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 py-2.5 px-3 text-xs font-bold text-slate-950 shadow-lg shadow-amber-500/25 flex items-center justify-center gap-1.5 font-sans active:scale-95 transition cursor-pointer"
+          className="flex-1 rounded-xl bg-[#141722] hover:bg-[#1a1e2b] border border-[rgba(255,42,68,0.4)] py-2.5 px-3 text-xs font-bold text-white shadow-md flex items-center justify-center gap-1.5 font-sans active:scale-95 transition cursor-pointer"
         >
-          <Zap className="h-4 w-4 fill-current" />
-          <span>100k Imtihon</span>
+          <Zap className="h-4 w-4 text-[#ff2a44]" />
+          <span>Signallar (100k)</span>
         </button>
       </div>
     </div>

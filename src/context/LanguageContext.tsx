@@ -21,25 +21,25 @@ const translations: Record<string, string> = {
   'nav.logout': 'Chiqish',
 
   // Hero
-  'hero.badge': 'SHAFFOF VA ISHONCHLI COPYTRADE',
-  'hero.title_start': 'Professional Forex Treyding —',
-  'hero.title_accent': 'Adolatli Taqsimot',
-  'hero.desc': "Master Account orqali professional savdolar, dinamik NAV va Investment Units asosidagi shaffof 50/50 daromad taqsimoti hamda 100 000 so'mlik saralash imtihoni.",
-  'hero.start_investing': 'Investitsiya qilish',
-  'hero.take_exam': 'Prop Imtihon topshirish',
-  'hero.view_stats': 'Jonli Statistikani ko‘rish',
+  'hero.badge': 'SUN\'IY INTELLEKT ASOSIDA',
+  'hero.title_start': 'Forex savdolarini AI bilan',
+  'hero.title_accent': 'soddalashtiring va avtomatlashtiring',
+  'hero.desc': "Sun'iy intellekt asosida professional Forex savdolari, shaffof 50/50 daromad taqsimoti hamda 100 000 so'mlik signallar va video ta'lim obunasi.",
+  'hero.start_investing': 'Sarmoya kiritish',
+  'hero.take_exam': 'Signallar & Ta\'lim',
+  'hero.view_stats': 'Statistika',
 
   // Stats
-  'stats.total_equity': 'G‘azna Kapitali',
-  'stats.current_nav': 'Joriy NAV Qiymati',
-  'stats.investors_count': 'Faol Investorlar',
-  'stats.split_ratio': 'Foyda Taqsimoti',
+  'stats.total_equity': 'Boshqaruvdagi summa',
+  'stats.current_nav': 'Bugungi daromad',
+  'stats.investors_count': 'Faol investorlar',
+  'stats.split_ratio': 'Umumiy savdolar',
   'stats.split_val': '50% XF / 50% Sizga',
 
   // Common buttons
-  'btn.deposit': 'Depozit kiritish',
+  'btn.deposit': 'Sarmoya kiritish',
   'btn.withdraw': 'Mablag‘ yechish',
-  'btn.apply_exam': '100 000 so‘mlik Imtihon',
+  'btn.apply_exam': 'Signallar obunasi (100 000 UZS)',
   'btn.close': 'Yopish',
   'btn.cancel': 'Bekor qilish',
   'btn.save': 'Saqlash',

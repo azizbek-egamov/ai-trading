@@ -63,7 +63,7 @@ export const TradersMarketplaceSection: React.FC<TradersMarketplaceSectionProps>
         <Reveal direction="up">
           <div className="text-center max-w-3xl mx-auto space-y-3.5 mb-14">
             <div className="ld-badge inline-flex items-center gap-2 font-mono text-xs">
-              <TrendingUp className="h-4 w-4 text-[#3fe0ff]" />
+              <TrendingUp className="h-4 w-4 text-[#ff2a44]" />
               <span>Multi-Taqsimot & Treyderlar Bozori</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight font-display">
@@ -89,7 +89,7 @@ export const TradersMarketplaceSection: React.FC<TradersMarketplaceSectionProps>
               <div
                 key={pool.id}
                 className={`ld-card !rounded-3xl !p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 ${
-                  isMaster ? 'border-[#3fe0ff]/50 shadow-[0_10px_35px_rgba(61,149,255,0.18)]' : 'border-[rgba(120,180,255,0.14)] hover:border-[#3fe0ff]/40'
+                  isMaster ? 'border-[#ff2a44]/50 shadow-[0_10px_35px_rgba(255,42,68,0.18)]' : 'border-white/10 hover:border-[#ff2a44]/40'
                 }`}
               >
                 <div className="space-y-4">
@@ -98,7 +98,7 @@ export const TradersMarketplaceSection: React.FC<TradersMarketplaceSectionProps>
                     <div>
                       <div className="flex flex-wrap items-center gap-1.5 mb-2">
                         {isMaster ? (
-                          <span className="rounded-lg bg-[#3d95ff]/15 border border-[#3d95ff]/35 px-2 py-0.5 text-[10px] font-mono font-bold uppercase text-[#3fe0ff]">
+                          <span className="rounded-lg bg-[#ff2a44]/15 border border-[#ff2a44]/35 px-2 py-0.5 text-[10px] font-mono font-bold uppercase text-[#ff596f]">
                             XF Master Fund
                           </span>
                         ) : (
@@ -132,13 +132,13 @@ export const TradersMarketplaceSection: React.FC<TradersMarketplaceSectionProps>
                   <div className="space-y-1.5 bg-[#080e1e]/85 rounded-xl p-3 border border-[rgba(120,180,255,0.12)]">
                     <div className="flex justify-between text-[11px] font-mono">
                       <span className="text-[#8fa2c6]">Jalb qilingan:</span>
-                      <strong className="text-[#3fe0ff] font-bold">
+                      <strong className="text-emerald-400 font-bold">
                         ${equity.toLocaleString()} / ${maxCap.toLocaleString()}
                       </strong>
                     </div>
                     <div className="h-1.5 w-full bg-[#101b38] rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-[#3fe0ff] to-[#3d95ff] rounded-full transition-all"
+                        className="h-full bg-gradient-to-r from-[#ff2a44] to-[#d60029] rounded-full transition-all"
                         style={{ width: `${progress}%` }}
                       />
                     </div>
@@ -156,7 +156,7 @@ export const TradersMarketplaceSection: React.FC<TradersMarketplaceSectionProps>
                     </div>
                     <div>
                       <span className="text-[10px] text-[#8fa2c6] block uppercase font-mono">Foyda Taqsimoti</span>
-                      <strong className="text-[#3fe0ff] text-xs font-mono font-bold">
+                      <strong className="text-emerald-400 text-xs font-mono font-bold">
                         {isMaster ? '50% XF / 50% Inv' : `${Number(pool.xf_fee_percent)}% XF / ${Number(pool.trader_fee_percent)}% Tr`}
                       </strong>
                     </div>
@@ -184,7 +184,7 @@ export const TradersMarketplaceSection: React.FC<TradersMarketplaceSectionProps>
                 {/* Action */}
                 <div className="pt-4 mt-4 border-t border-[rgba(120,180,255,0.12)] flex items-center justify-between gap-3">
                   <div className="flex items-center gap-1 text-[11px] text-[#8fa2c6] font-mono">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#3fe0ff]" />
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#ff2a44]" />
                     <span>Min: ${pool.min_investment_usd}</span>
                   </div>
                   <button

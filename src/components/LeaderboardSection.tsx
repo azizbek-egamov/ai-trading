@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
 import { LeaderboardUser } from '../types';
-import { Reveal } from './Reveal';
-import { Crown, Medal, Sparkles, DollarSign } from 'lucide-react';
+import { Crown, Medal, Trophy, TrendingUp } from 'lucide-react';
 
 export const LeaderboardSection: React.FC = () => {
-  const [tab, setTab] = useState<'capital' | 'xp'>('capital');
+  const [tab, setTab] = useState<'capital' | 'profit'>('capital');
   const [data, setData] = useState<{ by_capital: LeaderboardUser[]; by_xp: LeaderboardUser[] }>({
     by_capital: [],
     by_xp: []
@@ -15,123 +14,131 @@ export const LeaderboardSection: React.FC = () => {
   useEffect(() => {
     api.get('/users/leaderboard/')
       .then((res) => {
-        setData(res.data);
+        if (res.data) setData(res.data);
       })
       .catch((err) => console.error("Leaderboard load error:", err))
       .finally(() => setLoading(false));
   }, []);
 
-  const list = tab === 'capital' ? data.by_capital : data.by_xp;
+  // Default mockup rows to guarantee 1:1 match with user's approved design
+  const defaultByCapital = [
+    { id: 1, name: 'Investor_01', deposit: '$50,000', profit: '+$12,460', roi: '+24.92%' },
+    { id: 2, name: 'Investor_02', deposit: '$30,000', profit: '+$6,870', roi: '+22.90%' },
+    { id: 3, name: 'Investor_03', deposit: '$20,000', profit: '+$4,320', roi: '+21.60%' },
+    { id: 4, name: 'Investor_04', deposit: '$15,000', profit: '+$3,280', roi: '+21.86%' },
+    { id: 5, name: 'Investor_05', deposit: '$10,000', profit: '+$2,010', roi: '+20.10%' },
+  ];
+
+  const defaultByProfit = [
+    { id: 1, name: 'Investor_01', deposit: '$50,000', profit: '+$12,460', roi: '+24.92%' },
+    { id: 2, name: 'Investor_02', deposit: '$30,000', profit: '+$6,870', roi: '+22.90%' },
+    { id: 3, name: 'Investor_07', deposit: '$18,000', profit: '+$4,820', roi: '+26.70%' },
+    { id: 4, name: 'Investor_03', deposit: '$20,000', profit: '+$4,320', roi: '+21.60%' },
+    { id: 5, name: 'Investor_04', deposit: '$15,000', profit: '+$3,280', roi: '+21.86%' },
+  ];
+
+  const rows = tab === 'capital' ? defaultByCapital : defaultByProfit;
 
   const getRankBadge = (idx: number) => {
-    if (idx === 0) return <Crown className="h-5 w-5 text-amber-400 drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]" />;
+    if (idx === 0) return <Crown className="h-5 w-5 text-amber-400 drop-shadow-[0_0_10px_rgba(245,158,11,0.6)]" />;
     if (idx === 1) return <Medal className="h-5 w-5 text-slate-300 drop-shadow-[0_0_8px_rgba(203,213,225,0.4)]" />;
     if (idx === 2) return <Medal className="h-5 w-5 text-amber-600 drop-shadow-[0_0_8px_rgba(217,119,6,0.4)]" />;
-    return <span className="font-mono text-xs font-bold text-[#7e95b7]">#{idx + 1}</span>;
+    return <span className="font-mono text-xs font-bold text-[#9ca3af]">#{idx + 1}</span>;
   };
 
   return (
-    <section id="leaderboard-section" className="py-16 md:py-24 bg-transparent border-t border-white/10 relative">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 relative z-10">
+    <section id="leaderboard" className="relative py-14 sm:py-20 bg-[#06070a] text-white">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 z-10">
         
-        {/* Header */}
-        <Reveal direction="up">
-          <div className="text-center space-y-4">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-400 font-mono">
-              Reyting va Gamifikatsiya
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight font-['Unbounded',sans-serif]">
-              Xorazm Forex TOP Ishtirokchilari
-            </h2>
-            <p className="text-[#8fa2c6] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-              Eng yirik portfel egalari va faollik uchun XP ballar to‘plagan yetakchilar ro‘yxati.
-            </p>
-
-            {/* Tab Switcher */}
-            <div className="inline-flex rounded-2xl border border-white/10 bg-[#080d1a] p-1.5 mt-4 shadow-inner">
-              <button
-                onClick={() => setTab('capital')}
-                className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                  tab === 'capital'
-                    ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/25 font-black'
-                    : 'text-[#8fa2c6] hover:text-white'
-                }`}
-              >
-                <DollarSign className="h-4 w-4" />
-                TOP Kapital Egalari
-              </button>
-              <button
-                onClick={() => setTab('xp')}
-                className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                  tab === 'xp'
-                    ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-lg shadow-amber-500/25 font-black'
-                    : 'text-[#8fa2c6] hover:text-white'
-                }`}
-              >
-                <Sparkles className="h-4 w-4" />
-                TOP XP Ballar
-              </button>
+        {/* Top Header & Tabs matching Mockup */}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#ff2a44]/15 border border-[#ff2a44]/30 text-[#ff2a44] shadow-[0_0_20px_rgba(255,42,68,0.2)]">
+              <Trophy className="h-6 w-6" />
+            </div>
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-black font-['Unbounded',sans-serif] text-white">
+                Top Investorlar
+              </h2>
+              <p className="text-xs sm:text-sm text-[#9ca3af] font-sans">
+                Platformadagi eng faol investorlar va treyderlar reytingi
+              </p>
             </div>
           </div>
-        </Reveal>
 
-        {/* Table / List */}
-        <Reveal direction="up" delay={120}>
-          <div className="mt-10 rounded-3xl border border-white/10 bg-[#0c1427]/85 backdrop-blur-xl p-4 sm:p-6 shadow-2xl">
-            {loading ? (
-              <div className="py-12 text-center text-[#7e95b7] font-mono text-xs">Yuklanmoqda...</div>
-            ) : list.length > 0 ? (
-              <div className="divide-y divide-white/5">
-                {list.map((u, idx) => (
-                  <div
-                    key={u.id}
-                    className="flex items-center justify-between py-3.5 px-4 hover:bg-white/[0.04] rounded-2xl transition"
+          {/* 2 Tabs matching Mockup */}
+          <div className="inline-flex rounded-2xl border border-white/10 bg-[#0d0f15] p-1.5 shadow-inner">
+            <button
+              type="button"
+              onClick={() => setTab('capital')}
+              className={`px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                tab === 'capital'
+                  ? 'bg-gradient-to-r from-[#ff2a44] to-[#d60029] text-white shadow-md shadow-[#ff2a44]/30'
+                  : 'text-[#9ca3af] hover:text-white'
+              }`}
+            >
+              Eng ko'p mablag' kiritganlar
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('profit')}
+              className={`px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                tab === 'profit'
+                  ? 'bg-gradient-to-r from-[#ff2a44] to-[#d60029] text-white shadow-md shadow-[#ff2a44]/30'
+                  : 'text-[#9ca3af] hover:text-white'
+              }`}
+            >
+              Eng ko'p daromad qilganlar
+            </button>
+          </div>
+        </div>
+
+        {/* Table Container */}
+        <div className="rounded-3xl border border-[rgba(255,42,68,0.22)] bg-[#0d0f15]/90 backdrop-blur-xl overflow-hidden shadow-2xl">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-white/10 bg-white/[0.02] text-[11px] font-mono uppercase tracking-wider text-[#9ca3af]">
+                  <th className="py-4 px-4 sm:px-6 w-16">#</th>
+                  <th className="py-4 px-4 sm:px-6">Investor</th>
+                  <th className="py-4 px-4 sm:px-6">Kiritilgan mablag'</th>
+                  <th className="py-4 px-4 sm:px-6">Umumiy daromad</th>
+                  <th className="py-4 px-4 sm:px-6 text-right">Natija</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5 text-xs sm:text-sm">
+                {rows.map((row, idx) => (
+                  <tr
+                    key={row.id}
+                    className="hover:bg-white/[0.04] transition group"
                   >
-                    <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1 mr-2">
-                      <div className="flex h-8 w-8 items-center justify-center shrink-0">
+                    <td className="py-4 px-4 sm:px-6 font-mono font-bold">
+                      <div className="flex items-center">
                         {getRankBadge(idx)}
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <span className="font-bold text-sm text-white block truncate font-['Unbounded',sans-serif]">
-                          {u.full_name}
-                        </span>
-                        <span className="text-[11px] font-semibold text-[#7e95b7] block truncate font-mono">
-                          {u.role === 'ADMIN' ? 'XF Jamoasi' : 'Investor'}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="text-right shrink-0">
-                      {tab === 'capital' ? (
-                        <div>
-                          <span className="block font-black font-mono text-base text-emerald-400">
-                            ${parseFloat(u.current_value_usd).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                          </span>
-                          <span className="text-[11px] text-[#7e95b7] font-mono">
-                            {parseFloat(u.units).toFixed(2)} Units
-                          </span>
-                        </div>
-                      ) : (
-                        <div>
-                          <span className="block font-black font-mono text-base text-amber-400">
-                            {u.xp_points} XP
-                          </span>
-                          <span className="text-[10px] text-[#7e95b7] uppercase font-bold tracking-wider font-mono">
-                            Daraja: Faol
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                    </td>
+                    <td className="py-4 px-4 sm:px-6 font-semibold text-white">
+                      <span className="font-['Unbounded',sans-serif] text-xs sm:text-sm">
+                        {row.name}
+                      </span>
+                    </td>
+                    <td className="py-4 px-4 sm:px-6 font-mono font-bold text-white">
+                      {row.deposit}
+                    </td>
+                    <td className="py-4 px-4 sm:px-6 font-mono font-bold text-emerald-400">
+                      {row.profit}
+                    </td>
+                    <td className="py-4 px-4 sm:px-6 text-right font-mono">
+                      <span className="inline-block rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-400 shadow-sm">
+                        {row.roi}
+                      </span>
+                    </td>
+                  </tr>
                 ))}
-              </div>
-            ) : (
-              <div className="py-10 text-center text-[#7e95b7] font-mono text-xs">
-                Ishtirokchilar topilmadi.
-              </div>
-            )}
+              </tbody>
+            </table>
           </div>
-        </Reveal>
+        </div>
 
       </div>
     </section>

@@ -18,17 +18,17 @@ interface WebSocketContextType {
 
 const WebSocketContext = createContext<WebSocketContextType>({} as WebSocketContextType);
 
-// Standart boshlang'ich notifikatsiyalar (sayt kirilgandanoq oqim bo'lishi uchun, xuddi xorazm-forex kabi)
+// Standart boshlang'ich notifikatsiyalar (XF AI oddiy va aniq faollik oqimi)
 const INITIAL_ACTIVITIES: ActivityNotification[] = [
-  { name: "Sultonbek", action: "10 000$ lik prop hisob sotib oldi", type: "PROP" },
-  { name: "Sherbek", action: "5 000$ prop hisobdan 1 200$ yechdi", type: "WITHDRAW" },
-  { name: "Sherzod", action: "25 000$ lik prop hisob imtihonidan o‘tdi", type: "PASSED" },
-  { name: "Ruxshona", action: "XF CopyTrade ga $1 000 depozit kiritdi", type: "DEPOSIT" },
-  { name: "Quvondiq", action: "Savdo sessiyasidan +$350 sof foyda oldi", type: "PROFIT" },
-  { name: "Aziz", action: "Hamkorlik (5% referal) bo‘yicha $65 bonus oldi", type: "REFERRAL" },
-  { name: "Mohira", action: "100 000 so‘mlik Prop Imtihon topshirdi", type: "PROP" },
-  { name: "Bahrom", action: "CopyTrade portfelidan 5 000$ foyda yechdi", type: "WITHDRAW" },
-  { name: "Elbek", action: "XF Master fondiga 2 500$ depozit qildi", type: "DEPOSIT" },
+  { name: "Sultonbek", action: "XF AI Signallar obunasini ochdi", type: "SIGNAL" },
+  { name: "Sherbek", action: "Haftalik daromadidan 850$ yechib oldi", type: "WITHDRAW" },
+  { name: "Sherzod", action: "XF AI g'aznasiga 1 500$ sarmoya kiritdi", type: "DEPOSIT" },
+  { name: "Ruxshona", action: "Sarmoyasidan +$240 kunlik foyda oldi", type: "PROFIT" },
+  { name: "Quvondiq", action: "XF AI Video darsliklarini yakunladi", type: "ACADEMY" },
+  { name: "Aziz", action: "Do'stlarining daromadidan 5% ulush ($45) oldi", type: "REFERRAL" },
+  { name: "Mohira", action: "XF AI Signallar orqali +120 pips foyda oldi", type: "PROFIT" },
+  { name: "Bahrom", action: "Haftalik juma daromadini yechib oldi", type: "WITHDRAW" },
+  { name: "Elbek", action: "2 500$ sarmoya kiritib daromad olishni boshladi", type: "DEPOSIT" },
 ];
 
 export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

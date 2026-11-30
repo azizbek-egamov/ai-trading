@@ -42,6 +42,7 @@ export interface User {
   is_withdrawal_frozen: boolean;
   is_active: boolean;
   telegram_id?: string;
+  has_real_phone?: boolean;
   created_at: string;
   units: string;
   current_value_usd: string;
@@ -49,6 +50,7 @@ export interface User {
   total_withdrawn_usd: string;
   total_profit_earned_usd: string;
   referral_earnings_usd: string;
+  invited_users_count?: number;
   is_onboarded?: boolean;
   onboarding_goal?: string;
   investment_plan_usd?: string | number;

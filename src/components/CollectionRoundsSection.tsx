@@ -46,7 +46,7 @@ export const CollectionRoundsSection: React.FC<CollectionRoundsSectionProps> = (
         <Reveal direction="up">
           <div className="text-center max-w-3xl mx-auto space-y-3.5 mb-14">
             <div className="ld-badge inline-flex items-center gap-2 font-mono text-xs">
-              <Layers className="h-4 w-4 text-[#3fe0ff]" />
+              <Layers className="h-4 w-4 text-[#ff2a44]" />
               <span>Yig‘imlar Davri & Katta Statistika</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight font-display">
@@ -61,7 +61,7 @@ export const CollectionRoundsSection: React.FC<CollectionRoundsSectionProps> = (
 
         {/* 1. Active Collections Grid */}
         <div className="mb-14">
-          <h3 className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#3fe0ff] mb-6 flex items-center gap-2.5">
+          <h3 className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#ff2a44] mb-6 flex items-center gap-2.5">
             <span className="ld-live" />
             Hozirda Ochiq Yig‘imlar (Mablag‘ Ajratish Mumkin)
           </h3>
@@ -77,12 +77,12 @@ export const CollectionRoundsSection: React.FC<CollectionRoundsSectionProps> = (
                 return (
                   <div
                     key={round.id}
-                    className="ld-card !rounded-3xl !p-6 flex flex-col justify-between hover:border-[#3fe0ff]/50 transition duration-300"
+                    className="ld-card !rounded-3xl !p-6 flex flex-col justify-between hover:border-[#ff2a44]/50 transition duration-300"
                   >
                     {/* Top Status */}
                     <div>
                       <div className="flex items-center justify-between mb-4">
-                        <span className="rounded-lg bg-[#3d95ff]/15 border border-[#3d95ff]/35 px-2.5 py-1 text-[11px] font-mono font-bold text-[#3fe0ff]">
+                        <span className="rounded-lg bg-[#ff2a44]/15 border border-[#ff2a44]/35 px-2.5 py-1 text-[11px] font-mono font-bold text-[#ff596f]">
                           Round #{round.round_number}
                         </span>
                         {isTrading ? (
@@ -107,13 +107,13 @@ export const CollectionRoundsSection: React.FC<CollectionRoundsSectionProps> = (
                       <div className="space-y-1.5 mb-5 bg-[#080e1e]/85 rounded-xl p-3 border border-[rgba(120,180,255,0.12)]">
                         <div className="flex justify-between text-xs font-mono">
                           <span className="text-[#8fa2c6]">Yig‘ilgan:</span>
-                          <strong className="text-[#3fe0ff] font-bold">
+                          <strong className="text-emerald-400 font-bold">
                             ${collected.toLocaleString()} / ${target.toLocaleString()}
                           </strong>
                         </div>
                         <div className="h-2 w-full bg-[#101b38] rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-[#3fe0ff] to-[#3d95ff] rounded-full transition-all duration-500"
+                            className="h-full bg-gradient-to-r from-[#ff2a44] to-[#d60029] rounded-full transition-all duration-500"
                             style={{ width: `${progress}%` }}
                           />
                         </div>
@@ -200,7 +200,7 @@ export const CollectionRoundsSection: React.FC<CollectionRoundsSectionProps> = (
 
                   return (
                     <tr key={round.id} className="hover:bg-[#101b38]/50 transition">
-                      <td className="py-3.5 px-3 font-bold text-[#3fe0ff]">
+                      <td className="py-3.5 px-3 font-bold text-white">
                         Round #{round.round_number}
                       </td>
                       <td className="py-3.5 px-3 font-sans font-bold text-white">
