@@ -1,79 +1,96 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useWebSocket } from '../context/WebSocketContext';
-import { Award, TrendingUp, CheckCircle, Zap, ArrowDownCircle, Users } from 'lucide-react';
+import { Award, TrendingUp, CheckCircle, Zap, ArrowDownCircle, Users, X } from 'lucide-react';
 
 export const LiveNotifications: React.FC = () => {
   const { activityList } = useWebSocket();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
+  const [isDismissed, setIsDismissed] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const isPausedRef = useRef(false);
+  isPausedRef.current = isPaused;
 
   useEffect(() => {
-    if (!activityList || activityList.length === 0) return;
+    if (!activityList || activityList.length === 0 || isDismissed) return;
 
     const interval = setInterval(() => {
+      if (isPausedRef.current) return;
       setIsVisible(false);
       setTimeout(() => {
         setCurrentIndex((prev) => (prev + 1) % activityList.length);
         setIsVisible(true);
-      }, 400);
-    }, 4500);
+      }, 350);
+    }, 5500);
 
     return () => clearInterval(interval);
-  }, [activityList.length]);
+  }, [activityList.length, isDismissed]);
 
-  if (!activityList || activityList.length === 0) return null;
+  if (!activityList || activityList.length === 0 || isDismissed) return null;
 
   const current = activityList[currentIndex];
 
   const getIcon = (type: string) => {
     switch (type) {
       case 'PROFIT':
-        return <TrendingUp className="h-5 w-5 text-emerald-400" />;
+        return <TrendingUp className="h-4.5 w-4.5 text-emerald-400" />;
       case 'DEPOSIT':
-        return <ArrowDownCircle className="h-5 w-5 text-cyan-400" />;
+        return <ArrowDownCircle className="h-4.5 w-4.5 text-cyan-400" />;
       case 'WITHDRAW':
-        return <CheckCircle className="h-5 w-5 text-amber-400" />;
+        return <CheckCircle className="h-4.5 w-4.5 text-amber-400" />;
       case 'PASSED':
-        return <Award className="h-5 w-5 text-yellow-400" />;
+        return <Award className="h-4.5 w-4.5 text-yellow-400" />;
       case 'REFERRAL':
-        return <Users className="h-5 w-5 text-purple-400" />;
+        return <Users className="h-4.5 w-4.5 text-purple-400" />;
       default:
-        return <Zap className="h-5 w-5 text-emerald-400" />;
+        return <Zap className="h-4.5 w-4.5 text-cyan-400" />;
     }
   };
 
   return (
-    <div
-      className={`fixed bottom-5 left-5 z-50 max-w-sm transition-all duration-500 ease-out ${
-        isVisible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-3 scale-95'
+    <aside
+      aria-label="Jonli faollik bildirishnomasi"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      className={`fixed bottom-[4.75rem] left-3.5 right-3.5 md:bottom-5 md:left-5 md:right-auto z-30 max-w-[calc(100vw-1.75rem)] md:max-w-sm transition-all duration-300 ease-out select-none ${
+        isVisible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-3 scale-95 pointer-events-none'
       }`}
     >
-      <div className="relative flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white/95 p-3.5 shadow-xl backdrop-blur-xl">
-        {/* Glow corner */}
-        <div className="absolute -top-1 -left-1 h-3 w-3 rounded-full bg-emerald-500/20 blur-sm" />
+      <div className="relative flex items-center gap-3 rounded-2xl border border-[rgba(120,180,255,0.2)] bg-[#091122]/95 p-3 sm:p-3.5 shadow-[0_15px_35px_rgba(0,0,0,0.6)] backdrop-blur-2xl text-white group">
+        {/* Subtle ambient cyan glow */}
+        <div className="absolute -top-1 -left-1 h-5 w-5 rounded-full bg-cyan-400/25 blur-md pointer-events-none" />
 
         {/* Icon box */}
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-50 border border-slate-200">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0e1a38] border border-cyan-500/20 shadow-inner">
           {getIcon(current.type)}
         </div>
 
-        {/* Text */}
-        <div className="min-w-0 pr-1">
+        {/* Text content */}
+        <div className="min-w-0 flex-1 pr-1">
           <div className="flex items-center gap-1.5">
-            <span className="font-black text-xs text-slate-900 truncate">
+            <span className="font-bold text-xs text-white truncate font-display">
               {current.name}
             </span>
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 font-mono">
               Jonli faollik
             </span>
           </div>
-          <p className="text-xs font-semibold text-slate-600 leading-snug mt-0.5">
+          <p className="text-xs text-[#a3b8d8] leading-snug mt-0.5 font-sans truncate">
             {current.action}
           </p>
         </div>
+
+        {/* Dismiss button */}
+        <button
+          onClick={() => setIsDismissed(true)}
+          className="opacity-60 hover:opacity-100 text-[#8fa2c6] hover:text-white p-1 rounded-lg hover:bg-white/10 transition cursor-pointer shrink-0"
+          title="Yopish"
+          aria-label="Bildirishnomani yopish"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
       </div>
-    </div>
+    </aside>
   );
 };
-

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Reveal } from './Reveal';
-import { ChevronDown, HelpCircle, ShieldCheck } from 'lucide-react';
+import { ChevronDown, HelpCircle } from 'lucide-react';
 
 export const FAQSection: React.FC = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
@@ -29,47 +29,52 @@ export const FAQSection: React.FC = () => {
   };
 
   return (
-    <section className="py-16 md:py-20 bg-slate-50 border-t border-slate-200">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+    <section className="relative py-16 md:py-24 border-t border-[rgba(120,180,255,0.12)]">
+      {/* Background ambient light */}
+      <div className="pointer-events-none absolute left-1/2 bottom-0 -translate-x-1/2 w-full max-w-5xl h-[300px] bg-[radial-gradient(ellipse_at_bottom,rgba(61,149,255,0.06)_0%,transparent_70%)]" />
+
+      <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         
         {/* Title */}
         <Reveal direction="up">
-          <div className="text-center space-y-3 mb-12">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-emerald-800">
-              <HelpCircle className="h-4 w-4 text-emerald-600" />
+          <div className="text-center space-y-3.5 mb-14">
+            <div className="ld-badge inline-flex items-center gap-2 font-mono text-xs">
+              <HelpCircle className="h-4 w-4 text-[#3fe0ff]" />
               <span>Ko‘p Beriladigan Savollar</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight font-display">
               Barcha Savollaringizga Aniq Javoblar
             </h2>
-            <p className="text-slate-600 text-sm sm:text-base">
-              Platforma haqida eng muhim savol-javoblar bilan tanishing.
+            <p className="text-[#8fa2c6] text-sm sm:text-base font-sans">
+              Platforma arxitekturasi va shaffoflik tamoyillari haqida eng muhim ma'lumotlar.
             </p>
           </div>
         </Reveal>
 
         {/* Accordion */}
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           {faqs.map((faq, idx) => {
             const isOpen = openIndex === idx;
             return (
               <Reveal key={idx} direction="up" delay={idx * 60}>
-                <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xs transition">
+                <div className={`ld-card !p-0 !rounded-2xl overflow-hidden transition-all duration-300 ${
+                  isOpen ? 'border-[#3fe0ff]/50 shadow-[0_10px_30px_rgba(61,149,255,0.15)]' : 'border-[rgba(120,180,255,0.14)]'
+                }`}>
                   <button
                     type="button"
                     onClick={() => toggle(idx)}
-                    className="w-full flex items-center justify-between p-5 text-left text-sm font-black text-slate-900 hover:text-emerald-700 transition cursor-pointer"
+                    className="w-full flex items-center justify-between p-5 sm:p-6 text-left text-sm sm:text-base font-bold text-white hover:text-[#3fe0ff] transition cursor-pointer font-sans"
                   >
                     <span>{faq.q}</span>
-                    <ChevronDown
-                      className={`h-4 w-4 text-slate-400 shrink-0 ml-3 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-emerald-600' : ''
-                      }`}
-                    />
+                    <div className={`flex h-8 w-8 items-center justify-center rounded-full bg-[#101c38] text-[#8fa2c6] shrink-0 ml-4 transition-all duration-300 ${
+                      isOpen ? 'rotate-180 bg-[#3d95ff]/25 text-[#3fe0ff]' : ''
+                    }`}>
+                      <ChevronDown className="h-4 w-4" />
+                    </div>
                   </button>
 
                   {isOpen && (
-                    <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 animate-fade-in">
+                    <div className="px-5 sm:px-6 pb-6 pt-1 text-xs sm:text-sm text-[#8fa2c6] leading-relaxed border-t border-[rgba(120,180,255,0.12)] bg-[#070d1e]/50 animate-fade-in font-sans">
                       {faq.a}
                     </div>
                   )}

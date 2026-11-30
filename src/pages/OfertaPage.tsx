@@ -4,10 +4,7 @@ import {
   FileText,
   ShieldAlert,
   CheckCircle2,
-  ArrowLeft,
-  Printer,
-  Clock,
-  ExternalLink
+  Clock
 } from 'lucide-react';
 
 export const OfertaPage: React.FC = () => {
@@ -17,45 +14,27 @@ export const OfertaPage: React.FC = () => {
     window.scrollTo(0, 0);
   }, []);
 
-  const handlePrint = () => {
-    window.print();
-  };
-
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 pb-20 selection:bg-emerald-100 selection:text-emerald-900 oferta-print-root">
-      
-      {/* Top Breadcrumb & Actions Bar (Chop etishda yashiriladi) */}
-      <div className="border-b border-slate-200 bg-white/95 backdrop-blur-xl sticky top-20 z-30 print-hidden shadow-xs">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          <button
-            onClick={() => navigate('/')}
-            className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:border-slate-300 hover:text-slate-900 transition cursor-pointer group shadow-xs"
-          >
-            <ArrowLeft className="h-4 w-4 text-emerald-600 group-hover:-translate-x-0.5 transition-transform" />
-            <span>Asosiy sahifaga qaytish</span>
-          </button>
-
-          <button
-            onClick={handlePrint}
-            className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition cursor-pointer shadow-xs"
-            title="Qog'ozga rasmiy hujjat sifatida chop etish"
-          >
-            <Printer className="h-4 w-4" />
-            <span>Chop etish (Print)</span>
-          </button>
-        </div>
+    <div className="min-h-screen bg-[#060a16] text-[#eaf2ff] pb-24 selection:bg-cyan-500/30 selection:text-white print:bg-white print:text-slate-900 oferta-print-root relative overflow-hidden">
+      {/* Ambient background glows */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden print:hidden">
+        <div className="absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-cyan-500/10 blur-3xl animate-pulse" />
+        <div className="absolute top-1/2 -right-32 h-96 w-96 rounded-full bg-emerald-500/10 blur-3xl" />
+        <div className="absolute bottom-10 left-10 h-80 w-80 rounded-full bg-blue-600/10 blur-3xl" />
       </div>
 
+
+
       {/* Main Container */}
-      <div className="mx-auto max-w-5xl px-4 pt-10 sm:px-6 lg:px-8 space-y-10">
+      <div className="relative z-10 mx-auto max-w-5xl px-4 pt-10 sm:px-6 lg:px-8 space-y-10">
         
         {/* ============================================================== */}
         {/* FAQAT QOG'OZGA CHOP ETILGANDA KO'RINUVCHI RASMIY BLANK BOSHI   */}
         {/* ============================================================== */}
-        <div className="print-only pb-6 mb-6 border-b-2 border-slate-900">
+        <div className="hidden print:block pb-6 mb-6 border-b-2 border-slate-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <img src="/images/logo.png" alt="XORAZM FOREX" className="h-14 w-14 object-contain" />
+              <img src="/images/logo-white.png" alt="XORAZM FOREX" className="h-14 w-14 object-contain filter invert" />
               <div>
                 <h2 className="text-2xl font-black uppercase text-slate-900 tracking-tight">XORAZM FOREX</h2>
                 <p className="text-xs font-bold uppercase tracking-widest text-slate-700">Trading Academy & Investment Fund</p>
@@ -72,29 +51,30 @@ export const OfertaPage: React.FC = () => {
         </div>
 
         {/* Page Hero Header */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm relative overflow-hidden oferta-hero">
+        <div className="rounded-3xl border border-white/10 bg-[#0c1427]/80 backdrop-blur-xl p-6 sm:p-10 shadow-2xl relative overflow-hidden print:border-none print:p-0 print:bg-transparent">
+          <div className="absolute top-0 right-0 -mt-10 -mr-10 w-48 h-48 bg-cyan-500/10 rounded-full blur-2xl print:hidden pointer-events-none" />
           <div className="relative z-10 space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-emerald-800 oferta-badge">
-              <FileText className="h-3.5 w-3.5 text-emerald-600" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-950/40 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-cyan-300 print:text-slate-900 print:border-slate-300">
+              <FileText className="h-3.5 w-3.5 text-cyan-400 print:text-slate-900" />
               <span>Rasmiy Huquqiy Hujjat va Ommaviy Kelishuv</span>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight font-['Unbounded',sans-serif] print:text-slate-900">
               Ommaviy Oferta va Foydalanish Shartlari
             </h1>
 
-            <p className="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
+            <p className="text-sm sm:text-base text-[#a3b8d8] max-w-3xl leading-relaxed print:text-slate-700">
               Xorazm Forex (XF CopyTrade & Prop-Trading) ekotizimida xizmatlardan foydalanish, investitsiya Units va dinamik NAV hisob-kitoblari, 50/50 daromad taqsimoti, 100 000 so‘mlik saralash imtihoni hamda moliyaviy xatarlar to‘g‘risida rasmiy ommaviy kelishuv.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-slate-500 font-mono">
+            <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-[#7e95b7] font-mono print:text-slate-600">
               <span className="flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-slate-400" />
+                <Clock className="h-3.5 w-3.5 text-cyan-400 print:text-slate-600" />
                 Hujjat tahriri: 2026-yil 24-noyabr
               </span>
               <span>•</span>
-              <span className="flex items-center gap-1.5 text-emerald-700 font-bold">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+              <span className="flex items-center gap-1.5 text-emerald-400 font-bold print:text-slate-900">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
                 Kuchda: To‘liq aktiv
               </span>
               <span>•</span>
@@ -104,34 +84,34 @@ export const OfertaPage: React.FC = () => {
         </div>
 
         {/* Tezkor Mundarija (Chop etishda yashiriladi) */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 print-hidden shadow-xs">
-          <span className="text-xs font-black uppercase tracking-wider text-slate-700 block mb-3">
+        <div className="rounded-2xl border border-white/10 bg-[#0c1427]/70 backdrop-blur-md p-4 print-hidden shadow-lg">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#a3b8d8] block mb-3 font-mono">
             Mundarija (Bo‘limlarga tezkor o‘tish):
           </span>
           <div className="flex flex-wrap gap-2 text-xs">
-            <a href="#sec-1" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition">1. Loyihaning Maqsadi</a>
-            <a href="#sec-2" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-amber-800 hover:bg-amber-100 transition">2. Xatarlar Ogohlantirishi</a>
-            <a href="#sec-3" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition">3. MT5 Shaffofligi</a>
-            <a href="#sec-4" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition">4. 50/50 Taqsimot & HWM</a>
-            <a href="#sec-5" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition">5. Prop Imtihon Qoidalari</a>
-            <a href="#sec-6" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition">6. P2P Depozit & Pul Yechish</a>
-            <a href="#sec-7" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition">7. Hamkorlik (5%)</a>
-            <a href="#sec-8" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition">8. Xavfsizlik & Fors-major</a>
+            <a href="#sec-1" className="rounded-xl border border-white/10 bg-[#080d1a] px-3 py-1.5 text-[#d6e3f8] hover:text-cyan-300 hover:border-cyan-500/40 transition">1. Loyihaning Maqsadi</a>
+            <a href="#sec-2" className="rounded-xl border border-amber-500/40 bg-amber-950/30 px-3 py-1.5 text-amber-300 hover:bg-amber-900/40 transition">2. Xatarlar Ogohlantirishi</a>
+            <a href="#sec-3" className="rounded-xl border border-white/10 bg-[#080d1a] px-3 py-1.5 text-[#d6e3f8] hover:text-cyan-300 hover:border-cyan-500/40 transition">3. MT5 Shaffofligi</a>
+            <a href="#sec-4" className="rounded-xl border border-white/10 bg-[#080d1a] px-3 py-1.5 text-[#d6e3f8] hover:text-cyan-300 hover:border-cyan-500/40 transition">4. 50/50 Taqsimot & HWM</a>
+            <a href="#sec-5" className="rounded-xl border border-white/10 bg-[#080d1a] px-3 py-1.5 text-[#d6e3f8] hover:text-cyan-300 hover:border-cyan-500/40 transition">5. Prop Imtihon Qoidalari</a>
+            <a href="#sec-6" className="rounded-xl border border-white/10 bg-[#080d1a] px-3 py-1.5 text-[#d6e3f8] hover:text-cyan-300 hover:border-cyan-500/40 transition">6. P2P Depozit & Pul Yechish</a>
+            <a href="#sec-7" className="rounded-xl border border-white/10 bg-[#080d1a] px-3 py-1.5 text-[#d6e3f8] hover:text-cyan-300 hover:border-cyan-500/40 transition">7. Hamkorlik (5%)</a>
+            <a href="#sec-8" className="rounded-xl border border-white/10 bg-[#080d1a] px-3 py-1.5 text-[#d6e3f8] hover:text-cyan-300 hover:border-cyan-500/40 transition">8. Xavfsizlik & Fors-major</a>
           </div>
         </div>
 
         {/* Sections Content */}
-        <div className="space-y-8 text-sm leading-relaxed text-slate-700">
+        <div className="space-y-8 text-sm leading-relaxed text-[#c0d3ee] print:text-slate-800">
           
           {/* Section 1 */}
-          <section id="sec-1" className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 space-y-4 oferta-card shadow-xs">
+          <section id="sec-1" className="rounded-3xl border border-white/10 bg-[#0c1427]/80 backdrop-blur-xl p-6 sm:p-8 space-y-4 shadow-xl print:border-slate-300 print:bg-transparent">
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 font-black text-sm border border-emerald-200 oferta-badge">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-cyan-500/20 text-cyan-300 font-extrabold text-sm border border-cyan-500/30 print:text-slate-900 print:border-slate-400">
                 1
               </span>
-              <h2 className="text-xl font-black text-slate-900">Loyihaning Bosh Maqsadi va Mohiyati</h2>
+              <h2 className="text-xl font-bold text-white print:text-slate-900 font-['Unbounded',sans-serif]">Loyihaning Bosh Maqsadi va Mohiyati</h2>
             </div>
-            <div className="space-y-3 text-slate-600 pl-0 sm:pl-11">
+            <div className="space-y-3 text-[#a3b8d8] pl-0 sm:pl-11 print:text-slate-700">
               <p>
                 <strong>1.1.</strong> Ushbu platformaning bosh maqsadi — O‘zbekiston va xalqaro miqyosda moliyaviy bozorlarga qiziquvchi yangi boshlovchilarning turli noqonuniy, firibgar (scam) va piramida loyihalarida adashib yurmasliklarini, sohani tushunib-tushunmas shaxsiy pullarini yo‘qotmasliklarini ta’minlashdir.
               </p>
@@ -145,43 +125,43 @@ export const OfertaPage: React.FC = () => {
           </section>
 
           {/* Section 2: CRITICAL RISK WARNING */}
-          <section id="sec-2" className="rounded-3xl border border-amber-300 bg-amber-50/60 p-6 sm:p-8 space-y-4 oferta-card oferta-risk-card shadow-xs">
+          <section id="sec-2" className="rounded-3xl border border-amber-500/40 bg-amber-950/20 backdrop-blur-xl p-6 sm:p-8 space-y-4 shadow-xl print:border-slate-400 print:bg-transparent">
             <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-800 border border-amber-200">
-                <ShieldAlert className="h-5 w-5 text-amber-700" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 print:text-slate-900">
+                <ShieldAlert className="h-5 w-5 text-amber-400 print:text-slate-900" />
               </div>
-              <h2 className="text-xl font-black text-amber-800">Moliyaviy Xatarlar va Kafolatlar Yo‘qligi (Risk Warning)</h2>
+              <h2 className="text-xl font-bold text-amber-300 print:text-slate-900 font-['Unbounded',sans-serif]">Moliyaviy Xatarlar va Kafolatlar Yo‘qligi (Risk Warning)</h2>
             </div>
-            <div className="space-y-3 text-slate-700 pl-0 sm:pl-11">
-              <div className="rounded-2xl border border-amber-300 bg-white p-4 shadow-xs">
-                <p className="text-amber-800 font-bold">
+            <div className="space-y-3 text-[#fbd38d] pl-0 sm:pl-11 print:text-slate-700">
+              <div className="rounded-2xl border border-amber-500/30 bg-[#0a1022]/80 p-4 shadow-inner print:border-slate-300 print:bg-transparent">
+                <p className="text-amber-400 font-extrabold tracking-wide print:text-slate-900">
                   ⚠️ DIQQAT: FOYDA KAFOLATLANMAYDI!
                 </p>
-                <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                <p className="text-xs sm:text-sm text-[#cbd5e1] mt-1 print:text-slate-600">
                   Xalqaro valyuta bozori (Forex), xom-ashyo va qimmatbaho metallar bozoridagi har qanday operatsiyalar yuqori darajadagi moliyaviy xatarlar (risklar) bilan bevosita bog‘liq.
                 </p>
               </div>
-              <p>
+              <p className="text-[#e2e8f0] print:text-slate-700">
                 <strong>2.1.</strong> O‘tmishdagi ijobiy yoki yuqori rentabellik ko‘rsatkichlari kelajakda daromad bo‘lishini mutlaqo kafolatlamaydi. Bozor tebranishlari natijasida fond balansi pasayishi yoki zarar ko‘rishi mumkin.
               </p>
-              <p>
+              <p className="text-[#e2e8f0] print:text-slate-700">
                 <strong>2.2.</strong> Foydalanuvchi o‘zi kiritayotgan har bir so‘m yoki dollar mablag‘ining riskini to‘liq o‘z zimmasiga olgan holda platformaga qo‘shiladi. Hech qanday qat'iy belgilangan (foizli) daromad va'da qilinmaydi.
               </p>
-              <p>
+              <p className="text-[#e2e8f0] print:text-slate-700">
                 <strong>2.3.</strong> Ishtirokchiga faqatgina o‘zi yo‘qotishga qodir bo‘lgan, kundalik hayotiga xavf tug‘dirmaydigan erkin mablag‘lar bilan ishtirok etish qat'iy tavsiya etiladi.
               </p>
             </div>
           </section>
 
           {/* Section 3 */}
-          <section id="sec-3" className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 space-y-4 oferta-card shadow-xs">
+          <section id="sec-3" className="rounded-3xl border border-white/10 bg-[#0c1427]/80 backdrop-blur-xl p-6 sm:p-8 space-y-4 shadow-xl print:border-slate-300 print:bg-transparent">
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-cyan-100 text-cyan-800 font-black text-sm border border-cyan-200 oferta-badge">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-cyan-500/20 text-cyan-300 font-extrabold text-sm border border-cyan-500/30 print:text-slate-900">
                 3
               </span>
-              <h2 className="text-xl font-black text-slate-900">To‘liq Shaffoflik va MT5 Investor Paroli</h2>
+              <h2 className="text-xl font-bold text-white print:text-slate-900 font-['Unbounded',sans-serif]">To‘liq Shaffoflik va MT5 Investor Paroli</h2>
             </div>
-            <div className="space-y-3 text-slate-600 pl-0 sm:pl-11">
+            <div className="space-y-3 text-[#a3b8d8] pl-0 sm:pl-11 print:text-slate-700">
               <p>
                 <strong>3.1.</strong> Xorazm Forex platformasi «yopiq quti» rejimida ishlamaydi. Har bir ro‘yxatdan o‘tgan investor o‘z shaxsiy kabinetida ko‘rsatilgan <strong>Alpari MT5 Investor Paroli</strong> orqali Sardorbek Vaisovning savdo hisobiga ulanish va har bir ochilgan yoki yopilgan bitimni jonli nazorat qilish huquqiga ega.
               </p>
@@ -192,14 +172,14 @@ export const OfertaPage: React.FC = () => {
           </section>
 
           {/* Section 4 */}
-          <section id="sec-4" className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 space-y-4 oferta-card shadow-xs">
+          <section id="sec-4" className="rounded-3xl border border-white/10 bg-[#0c1427]/80 backdrop-blur-xl p-6 sm:p-8 space-y-4 shadow-xl print:border-slate-300 print:bg-transparent">
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 font-black text-sm border border-emerald-200 oferta-badge">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold text-sm border border-emerald-500/30 print:text-slate-900">
                 4
               </span>
-              <h2 className="text-xl font-black text-slate-900">Umumiy G‘azna Savdolari, NAV va 50/50 Daromad Taqsimoti</h2>
+              <h2 className="text-xl font-bold text-white print:text-slate-900 font-['Unbounded',sans-serif]">Umumiy G‘azna Savdolari, NAV va 50/50 Daromad Taqsimoti</h2>
             </div>
-            <div className="space-y-3 text-slate-600 pl-0 sm:pl-11">
+            <div className="space-y-3 text-[#a3b8d8] pl-0 sm:pl-11 print:text-slate-700">
               <p>
                 <strong>4.1.</strong> Umumiy g‘aznadagi savdolar hozirda to‘liq <strong>faol (aktiv)</strong>. Har qanday ro‘yxatdan o‘tgan ishtirokchi mablag‘ kiritishi mumkin. Kiritilgan summa joriy NAV (Net Asset Value) qiymati bo‘yicha <strong>Investment Units</strong>ga aylanadi.
               </p>
@@ -216,21 +196,21 @@ export const OfertaPage: React.FC = () => {
           </section>
 
           {/* Section 5 */}
-          <section id="sec-5" className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 space-y-4 oferta-card shadow-xs">
+          <section id="sec-5" className="rounded-3xl border border-white/10 bg-[#0c1427]/80 backdrop-blur-xl p-6 sm:p-8 space-y-4 shadow-xl print:border-slate-300 print:bg-transparent">
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-800 font-black text-sm border border-amber-200 oferta-badge">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300 font-extrabold text-sm border border-amber-500/30 print:text-slate-900">
                 5
               </span>
-              <h2 className="text-xl font-black text-slate-900">100 000 so‘mlik Prop Saralash Imtihoni Qoidalari</h2>
+              <h2 className="text-xl font-bold text-white print:text-slate-900 font-['Unbounded',sans-serif]">100 000 so‘mlik Prop Saralash Imtihoni Qoidalari</h2>
             </div>
-            <div className="space-y-3 text-slate-600 pl-0 sm:pl-11">
+            <div className="space-y-3 text-[#a3b8d8] pl-0 sm:pl-11 print:text-slate-700">
               <p>
                 <strong>5.1.</strong> O‘z savdo qobiliyatini sinab ko‘rmoqchi bo‘lgan iqtidorli treyderlar bir martalik 100 000 so‘m imtihon badalini to‘lab saralashdan o‘tishlari mumkin. To‘lov cheki admin tomonidan tasdiqlangach, foydalanuvchi kabinetiga $10,000 lik Alpari MT5 Demo login va paroli beriladi.
               </p>
               <p>
                 <strong>5.2. Qoidalar va chegaralar:</strong>
               </p>
-              <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
+              <ul className="list-disc pl-5 space-y-1.5 text-[#cbd5e1] print:text-slate-600">
                 <li><strong>Foyda maqsadi (Profit Target): +9%</strong> ($900 foyda qilib balansni $10,900 ga yetkazish) — Maqsadga erishilganda rasmiy XF Sertifikati beriladi va real savdo kapitali ajratiladi.</li>
                 <li><strong>Kunlik maksimal zarar (Daily Drawdown): 4%</strong> ($400 dan ortiq bir kunlik yo‘qotish) — Imtihon bekor qilinadi (FAILED).</li>
                 <li><strong>Umumiy maksimal zarar (Max Drawdown): 6%</strong> (Equity $9,400 dan pastga tushsa) — Imtihon bekor qilinadi (FAILED).</li>
@@ -242,14 +222,14 @@ export const OfertaPage: React.FC = () => {
           </section>
 
           {/* Section 6 */}
-          <section id="sec-6" className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 space-y-4 oferta-card shadow-xs">
+          <section id="sec-6" className="rounded-3xl border border-white/10 bg-[#0c1427]/80 backdrop-blur-xl p-6 sm:p-8 space-y-4 shadow-xl print:border-slate-300 print:bg-transparent">
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-100 text-purple-800 font-black text-sm border border-purple-200 oferta-badge">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-500/20 text-purple-300 font-extrabold text-sm border border-purple-500/30 print:text-slate-900">
                 6
               </span>
-              <h2 className="text-xl font-black text-slate-900">P2P Kassa, Depozit va Pul Yechish Tartibi</h2>
+              <h2 className="text-xl font-bold text-white print:text-slate-900 font-['Unbounded',sans-serif]">P2P Kassa, Depozit va Pul Yechish Tartibi</h2>
             </div>
-            <div className="space-y-3 text-slate-600 pl-0 sm:pl-11">
+            <div className="space-y-3 text-[#a3b8d8] pl-0 sm:pl-11 print:text-slate-700">
               <p>
                 <strong>6.1. Depozit:</strong> Foydalanuvchi platformada ko‘rsatilgan rasmiy Uzcard/Humo kartasiga so‘mda to‘lov qilib, to‘lov chekini yuklaydi. Markaziy Bank (CBU) kursi bo‘yicha ekvivalent USD hisoblanadi va admin tasdiqlagach darhol hisobga o‘tadi.
               </p>
@@ -263,14 +243,14 @@ export const OfertaPage: React.FC = () => {
           </section>
 
           {/* Section 7 */}
-          <section id="sec-7" className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 space-y-4 oferta-card shadow-xs">
+          <section id="sec-7" className="rounded-3xl border border-white/10 bg-[#0c1427]/80 backdrop-blur-xl p-6 sm:p-8 space-y-4 shadow-xl print:border-slate-300 print:bg-transparent">
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-100 text-rose-800 font-black text-sm border border-rose-200 oferta-badge">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-500/20 text-rose-300 font-extrabold text-sm border border-rose-500/30 print:text-slate-900">
                 7
               </span>
-              <h2 className="text-xl font-black text-slate-900">Hamkorlik (Referal) Dasturi Qoidalari (5%)</h2>
+              <h2 className="text-xl font-bold text-white print:text-slate-900 font-['Unbounded',sans-serif]">Hamkorlik (Referal) Dasturi Qoidalari (5%)</h2>
             </div>
-            <div className="space-y-3 text-slate-600 pl-0 sm:pl-11">
+            <div className="space-y-3 text-[#a3b8d8] pl-0 sm:pl-11 print:text-slate-700">
               <p>
                 <strong>7.1.</strong> Har bir ro‘yxatdan o‘tgan investor o‘zining shaxsiy referal kodiga ega bo‘ladi.
               </p>
@@ -284,14 +264,14 @@ export const OfertaPage: React.FC = () => {
           </section>
 
           {/* Section 8 */}
-          <section id="sec-8" className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 space-y-4 oferta-card shadow-xs">
+          <section id="sec-8" className="rounded-3xl border border-white/10 bg-[#0c1427]/80 backdrop-blur-xl p-6 sm:p-8 space-y-4 shadow-xl print:border-slate-300 print:bg-transparent">
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-200 text-slate-700 font-black text-sm border border-slate-300 oferta-badge">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-700 text-slate-300 font-extrabold text-sm border border-white/10 print:text-slate-900">
                 8
               </span>
-              <h2 className="text-xl font-black text-slate-900">Xavfsizlik, Fors-major va Nizolarni Hal Qilish</h2>
+              <h2 className="text-xl font-bold text-white print:text-slate-900 font-['Unbounded',sans-serif]">Xavfsizlik, Fors-major va Nizolarni Hal Qilish</h2>
             </div>
-            <div className="space-y-3 text-slate-600 pl-0 sm:pl-11">
+            <div className="space-y-3 text-[#a3b8d8] pl-0 sm:pl-11 print:text-slate-700">
               <p>
                 <strong>8.1.</strong> Foydalanuvchi o‘z hisobi login va paroli, telefon raqamiga keluvchi OTP kodlarini uchinchi shaxslarga bermaslik majburiyatini oladi.
               </p>
@@ -309,7 +289,7 @@ export const OfertaPage: React.FC = () => {
         {/* ============================================================== */}
         {/* FAQAT QOG'OZGA CHOP ETILGANDA KO'RINUVCHI RASMIY MUHR / IMZO   */}
         {/* ============================================================== */}
-        <div className="print-only mt-10 pt-6 border-t-2 border-slate-900 break-inside-avoid">
+        <div className="hidden print:block mt-10 pt-6 border-t-2 border-slate-900 break-inside-avoid">
           <div className="grid grid-cols-2 gap-8 text-xs text-slate-900">
             <div>
               <p className="font-bold uppercase tracking-wider mb-1">Xizmat ko‘rsatuvchi ma'muriyat:</p>
@@ -332,17 +312,17 @@ export const OfertaPage: React.FC = () => {
         </div>
 
         {/* Bottom CTA Acceptance Card (Chop etishda yashiriladi) */}
-        <div className="rounded-3xl border border-emerald-200 bg-white p-8 text-center space-y-4 shadow-sm print-hidden">
-          <h3 className="text-xl font-black text-slate-900">
+        <div className="rounded-3xl border border-white/10 bg-[#0c1427]/90 backdrop-blur-xl p-8 text-center space-y-4 shadow-2xl print-hidden">
+          <h3 className="text-xl sm:text-2xl font-black text-white font-['Unbounded',sans-serif]">
             Shartlar bilan to‘liq tanishib chiqdingizmi?
           </h3>
-          <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto">
+          <p className="text-xs sm:text-sm text-[#a3b8d8] max-w-xl mx-auto">
             Platformada ro‘yxatdan o‘tish yoki depozit kiritish orqali siz yuqoridagi barcha qoidalar, 50/50 taqsimot mexanizmi va risk ogohlantirishlarini to‘liq qabul qilgan hisoblanasiz.
           </p>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <button
               onClick={() => navigate('/')}
-              className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 px-6 py-3 text-xs font-bold text-white shadow-sm hover:from-emerald-500 hover:to-teal-600 transition cursor-pointer"
+              className="rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-6 py-3 text-xs font-bold text-white shadow-lg shadow-cyan-500/25 hover:from-cyan-400 hover:to-blue-500 transition cursor-pointer"
             >
               Asosiy Sahifaga O‘tish
             </button>
@@ -353,7 +333,7 @@ export const OfertaPage: React.FC = () => {
                   window.dispatchEvent(new CustomEvent('open-auth-modal', { detail: 'register' }));
                 }, 100);
               }}
-              className="rounded-xl border border-slate-300 bg-white px-6 py-3 text-xs font-bold text-slate-800 hover:bg-slate-50 transition cursor-pointer shadow-xs"
+              className="rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-6 py-3 text-xs font-bold text-white transition cursor-pointer shadow-inner"
             >
               Hisob Ochish (Ro‘yxatdan O‘tish)
             </button>

@@ -34,7 +34,7 @@ import { PropExamModal } from './components/PropExamModal';
 import { AllocateModal } from './components/AllocateModal';
 import { OfertaPage } from './pages/OfertaPage';
 
-import { CheckCircle2, AlertTriangle, X, Loader2, Lock } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, X, Loader2, Lock, DollarSign, Zap } from 'lucide-react';
 
 // Lazy loaded heavy components for optimal performance & code splitting
 const InvestorCabinet = lazy(() => import('./components/InvestorCabinet').then(m => ({ default: m.InvestorCabinet })));
@@ -57,24 +57,27 @@ const ProtectedServiceRoute: React.FC<{ children: React.ReactNode; onLogin: () =
   const { isAuthenticated } = useAuth();
   if (!isAuthenticated) {
     return (
-      <div className="mx-auto max-w-xl py-24 px-4 text-center animate-fade-in">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-amber-50 text-amber-600 border border-amber-200 shadow-sm mb-4">
-          <Lock className="h-8 w-8" />
-        </div>
-        <span className="inline-block rounded-full bg-amber-100 border border-amber-300 px-3 py-1 text-xs font-black uppercase text-amber-800 mb-2">
-          A'zolik talab qilinadi
-        </span>
-        <h3 className="text-2xl font-black text-slate-900">{title} bo‘limi yopiq</h3>
-        <p className="text-sm text-slate-600 mt-2 max-w-md mx-auto leading-relaxed">
-          Ushbu xizmatdan to‘liq foydalanish uchun shaxsiy hisobingizga kiring yoki bepul ro‘yxatdan o‘ting.
-        </p>
-        <div className="mt-6 flex items-center justify-center gap-3">
-          <button
-            onClick={onLogin}
-            className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 px-6 py-3 text-xs font-black text-white shadow-md hover:from-emerald-500 hover:to-teal-600 cursor-pointer transition"
-          >
-            Tizimga Kirish
-          </button>
+      <div className="mx-auto max-w-xl py-24 px-4 text-center animate-fade-in relative z-10">
+        <div className="rounded-3xl border border-white/10 bg-[#0c1427]/85 backdrop-blur-xl p-8 sm:p-10 shadow-2xl relative overflow-hidden">
+          <div className="absolute top-0 right-0 -mt-8 -mr-8 w-36 h-36 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/25 shadow-lg mb-4">
+            <Lock className="h-8 w-8" />
+          </div>
+          <span className="inline-block rounded-full bg-amber-500/10 border border-amber-500/30 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-300 mb-3 font-mono">
+            A'zolik talab qilinadi
+          </span>
+          <h3 className="text-2xl font-black text-white font-['Unbounded',sans-serif]">{title} bo‘limi yopiq</h3>
+          <p className="text-sm text-[#8fa2c6] mt-3 max-w-md mx-auto leading-relaxed">
+            Ushbu xizmatdan to‘liq foydalanish uchun shaxsiy hisobingizga kiring yoki bepul ro‘yxatdan o‘ting.
+          </p>
+          <div className="mt-8 flex items-center justify-center gap-3">
+            <button
+              onClick={onLogin}
+              className="rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-8 py-3.5 text-xs font-bold text-white shadow-lg shadow-cyan-500/25 hover:from-cyan-400 hover:to-blue-500 cursor-pointer transition transform hover:-translate-y-0.5"
+            >
+              Tizimga Kirish
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -96,7 +99,9 @@ const AppContent: React.FC = () => {
     mode: 'login',
   });
   const [onboardingModalOpen, setOnboardingModalOpen] = useState(false);
+  const [onboardingRole, setOnboardingRole] = useState<'INVESTOR' | 'TRADER' | null>(null);
   const [depositModalOpen, setDepositModalOpen] = useState(false);
+  const [depositInitialAmount, setDepositInitialAmount] = useState<number>(100);
   const [depositTargetPool, setDepositTargetPool] = useState<InvestmentPool | null>(null);
   const [withdrawModalOpen, setWithdrawModalOpen] = useState(false);
   const [propModalOpen, setPropModalOpen] = useState(false);
@@ -119,11 +124,15 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     loadData();
 
-    // Check referral query param on mount
+    // Check referral query param on mount and save to localStorage
     const params = new URLSearchParams(window.location.search);
     const ref = params.get('ref');
-    if (ref && !isAuthenticated) {
-      setOnboardingModalOpen(true);
+    if (ref) {
+      localStorage.setItem('xf_ref', ref.trim().toUpperCase());
+      if (!isAuthenticated) {
+        setOnboardingRole(null);
+        setOnboardingModalOpen(true);
+      }
     }
 
     const handleCustomAuthOpen = (e: any) => {
@@ -147,15 +156,23 @@ const AppContent: React.FC = () => {
 
   const handleOpenAuth = (mode: 'login' | 'register') => {
     if (mode === 'register') {
+      setOnboardingRole(null);
       setOnboardingModalOpen(true);
     } else {
       setAuthModal({ isOpen: true, mode: 'login' });
     }
   };
 
-  const handleOpenDeposit = (targetPool?: InvestmentPool) => {
+  const handleOpenOnboarding = (role?: 'INVESTOR' | 'TRADER') => {
+    setOnboardingRole(role || null);
+    setOnboardingModalOpen(true);
+  };
+
+  const handleOpenDeposit = (targetPool?: InvestmentPool, initialAmount?: number) => {
+    if (initialAmount) setDepositInitialAmount(initialAmount);
     if (!isAuthenticated) {
-      setAuthModal({ isOpen: true, mode: 'login' });
+      setOnboardingRole('INVESTOR');
+      setOnboardingModalOpen(true);
     } else {
       setDepositTargetPool(targetPool || null);
       setDepositModalOpen(true);
@@ -181,14 +198,15 @@ const AppContent: React.FC = () => {
 
   const handleOpenPropModal = () => {
     if (!isAuthenticated) {
-      setAuthModal({ isOpen: true, mode: 'login' });
+      setOnboardingRole('TRADER');
+      setOnboardingModalOpen(true);
     } else {
       setPropModalOpen(true);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 selection:bg-emerald-100 selection:text-emerald-900 flex flex-col justify-between">
+    <div className="min-h-screen bg-[#060a16] text-[#eaf2ff] selection:bg-[#3d95ff]/30 selection:text-[#3fe0ff] flex flex-col justify-between pb-20 md:pb-0">
       
       {/* 1. Seamless XF Loading Screen Animation */}
       <LoadingScreen onLoaded={() => setIsLoaded(true)} />
@@ -196,23 +214,23 @@ const AppContent: React.FC = () => {
       {/* Global WebSocket Alert Banner */}
       {latestAlert && (
         <div className="fixed top-24 right-5 z-50 max-w-md animate-fade-in">
-          <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-xl backdrop-blur-xl">
+          <div className="flex items-start gap-3 rounded-2xl border border-[rgba(120,180,255,0.25)] bg-[#0e162c]/90 p-4 shadow-2xl backdrop-blur-xl text-[#eaf2ff]">
             {latestAlert.type === 'PROFIT' ? (
-              <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+              <CheckCircle2 className="h-5 w-5 text-[#3fe0ff] shrink-0 mt-0.5" />
             ) : (
-              <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+              <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
             )}
             <div className="min-w-0 pr-2">
-              <strong className="block text-xs font-black text-slate-900 uppercase tracking-wider">
+              <strong className="block text-xs font-black text-white uppercase tracking-wider font-mono">
                 {latestAlert.title}
               </strong>
-              <p className="text-xs text-slate-600 mt-0.5 leading-snug">
+              <p className="text-xs text-[#8fa2c6] mt-0.5 leading-snug">
                 {latestAlert.message}
               </p>
             </div>
             <button
               onClick={clearAlert}
-              className="text-slate-400 hover:text-slate-600 transition shrink-0 cursor-pointer"
+              className="text-[#8fa2c6] hover:text-white transition shrink-0 cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -229,11 +247,11 @@ const AppContent: React.FC = () => {
         onOpenDeposit={() => handleOpenDeposit()}
         onOpenWithdraw={handleOpenWithdraw}
         onOpenProp={handleOpenPropModal}
-        onOpenOnboarding={() => setOnboardingModalOpen(true)}
+        onOpenOnboarding={handleOpenOnboarding}
       />
 
       {/* Main Content Areas with smooth page transition */}
-      <main className="flex-1 page-enter" key={location.pathname}>
+      <main className="flex-1 page-enter pb-16 md:pb-0" key={location.pathname}>
         <Routes>
           {/* 1. Nafas Oluvchi, Toza va Zamonaviy Landing Page */}
           <Route
@@ -243,11 +261,11 @@ const AppContent: React.FC = () => {
                 {/* 1. Hero Qismi va Jonli Ekotizim Statistikasi */}
                 <HeroSection
                   pool={pool}
-                  onOpenOnboarding={() => setOnboardingModalOpen(true)}
+                  onOpenOnboarding={handleOpenOnboarding}
                   onOpenDeposit={() => handleOpenDeposit()}
                   onGoToProp={() => {
                     if (!isAuthenticated) {
-                      handleOpenAuth('login');
+                      handleOpenOnboarding('TRADER');
                     } else {
                       navigate('/prop');
                     }
@@ -270,7 +288,7 @@ const AppContent: React.FC = () => {
                 />
 
                 {/* 2. Investorlar uchun: Shaffof Daromad Kalkulyatori (50/50 Model) */}
-                <section className="py-16 md:py-20 bg-white border-t border-slate-200">
+                <section className="relative py-16 md:py-24 border-t border-[rgba(120,180,255,0.12)]">
                   <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <InvestmentCalculator onOpenDeposit={() => handleOpenDeposit()} />
                   </div>
@@ -404,15 +422,19 @@ const AppContent: React.FC = () => {
                   />
                 </Suspense>
               ) : (
-                <div className="mx-auto max-w-md px-4 py-24 text-center">
-                  <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-                    <h2 className="text-xl font-black text-slate-900 mb-2">Kabinetga kirish</h2>
-                    <p className="text-sm text-slate-600 mb-6">
-                      Investitsiya hisobingiz va daromadlaringizni ko‘rish uchun tizimga kiring.
+                <div className="mx-auto max-w-md px-4 py-24 text-center relative z-10">
+                  <div className="rounded-3xl border border-white/10 bg-[#0c1427]/85 backdrop-blur-xl p-8 shadow-2xl relative overflow-hidden">
+                    <div className="absolute top-0 right-0 -mt-8 -mr-8 w-32 h-32 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none" />
+                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/25 mb-4 shadow-inner">
+                      <Lock className="h-7 w-7" />
+                    </div>
+                    <h2 className="text-xl font-bold text-white mb-2 font-['Unbounded',sans-serif]">Kabinetga kirish</h2>
+                    <p className="text-xs sm:text-sm text-[#8fa2c6] mb-6 leading-relaxed">
+                      Investitsiya hisobingiz va daromadlaringizni kuzatish uchun tizimga kiring.
                     </p>
                     <button
                       onClick={() => handleOpenAuth('login')}
-                      className="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 py-3 text-sm font-black text-white hover:from-emerald-500 hover:to-teal-600 transition shadow-sm cursor-pointer"
+                      className="w-full rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 py-3.5 text-xs font-bold text-white hover:from-cyan-400 hover:to-blue-500 transition shadow-lg shadow-cyan-500/25 cursor-pointer transform hover:-translate-y-0.5"
                     >
                       Kirish
                     </button>
@@ -444,18 +466,16 @@ const AppContent: React.FC = () => {
       {/* Modals */}
       <OnboardingModal
         isOpen={onboardingModalOpen}
+        initialRole={onboardingRole}
         onClose={() => setOnboardingModalOpen(false)}
-        onFinishInvestor={(plannedAmount, strategy) => {
+        onFinishInvestor={(plannedAmount) => {
           loadData();
-          if (strategy === 'MULTI') {
-            navigate('/traders');
-          } else {
-            handleOpenDeposit();
-          }
+          setDepositInitialAmount(plannedAmount || 100);
+          setDepositModalOpen(true);
         }}
         onFinishTrader={() => {
           loadData();
-          handleOpenPropModal();
+          setPropModalOpen(true);
         }}
       />
 
@@ -470,6 +490,7 @@ const AppContent: React.FC = () => {
       <DepositModal
         isOpen={depositModalOpen}
         initialPool={depositTargetPool}
+        initialAmountUsd={depositInitialAmount}
         onClose={() => setDepositModalOpen(false)}
         onSuccess={() => {
           loadData();
@@ -506,6 +527,29 @@ const AppContent: React.FC = () => {
           alert("100 000 so‘mlik to‘lov chekingiz qabul qilindi! To‘lov tasdiqlanishi bilan kabinetingizga MT5 Demo login va parol chiqadi.");
         }}
       />
+
+      {/* Mobile Quick Conversion Floating Bar (Tap-Tap-Tap) */}
+      <div
+        style={{ paddingBottom: 'calc(0.625rem + env(safe-area-inset-bottom, 0px))' }}
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#060a16]/95 border-t border-white/10 px-4 pt-2.5 backdrop-blur-xl flex items-center justify-between gap-2.5 shadow-[0_-10px_25px_rgba(0,0,0,0.85)]"
+      >
+        <button
+          type="button"
+          onClick={() => handleOpenOnboarding('INVESTOR')}
+          className="flex-1 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 py-2.5 px-3 text-xs font-bold text-white shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-1.5 font-sans active:scale-95 transition cursor-pointer"
+        >
+          <DollarSign className="h-4 w-4" />
+          <span>Depozit Kiritish</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => handleOpenOnboarding('TRADER')}
+          className="flex-1 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 py-2.5 px-3 text-xs font-bold text-slate-950 shadow-lg shadow-amber-500/25 flex items-center justify-center gap-1.5 font-sans active:scale-95 transition cursor-pointer"
+        >
+          <Zap className="h-4 w-4 fill-current" />
+          <span>100k Imtihon</span>
+        </button>
+      </div>
     </div>
   );
 };

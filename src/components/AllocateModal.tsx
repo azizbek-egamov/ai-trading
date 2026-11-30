@@ -94,60 +94,67 @@ export const AllocateModal: React.FC<AllocateModalProps> = ({
       onClick={(e) => { if (e.target === e.currentTarget) triggerClose(); }}
       className={backdropClasses}
     >
-      <div ref={modalRef} className={`${cardClasses} relative w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto`}>
+      <div
+        ref={modalRef}
+        className={`${cardClasses} relative w-full max-w-lg rounded-3xl border border-[rgba(120,180,255,0.25)] bg-[#091122]/95 backdrop-blur-2xl p-5 sm:p-7 md:p-8 shadow-[0_25px_60px_rgba(0,0,0,0.8)] max-h-[92vh] overflow-y-auto text-[#eaf2ff] my-auto`}
+      >
+        {/* Top ambient glow */}
+        <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-36 w-80 rounded-full bg-[#3fe0ff]/10 blur-3xl" />
+
         <button
           onClick={triggerClose}
-          className="absolute right-5 top-5 text-slate-400 hover:text-slate-700 transition cursor-pointer"
+          className="absolute right-4 top-4 sm:right-5 sm:top-5 text-[#8fa2c6] hover:text-white transition cursor-pointer p-2 rounded-xl hover:bg-[#121c38] z-20"
+          aria-label="Yopish"
         >
           <X className="h-5 w-5" />
         </button>
 
-        <div className="flex items-center gap-3 mb-5">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700">
-            <TrendingUp className="h-6 w-6" />
+        <div className="flex items-center gap-3 mb-5 pb-4 border-b border-[rgba(120,180,255,0.15)]">
+          <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-[#3d95ff]/15 border border-[#3d95ff]/35 text-[#3fe0ff] shrink-0">
+            <TrendingUp className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
-          <div>
-            <h3 className="text-xl font-black text-slate-900">Treyderga Mablag‘ Ajratish</h3>
-            <span className="text-xs text-slate-500">Hamyondan istalgan treyderga ulush bering</span>
+          <div className="min-w-0 pr-2">
+            <h3 className="text-lg sm:text-xl font-bold text-white font-display truncate">Treyderga Mablag‘ Ajratish</h3>
+            <span className="text-xs text-[#8fa2c6] font-sans block truncate">Hamyondan istalgan treyderga ulush bering</span>
           </div>
         </div>
 
-        <div className="mb-5 flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-4">
+        <div className="mb-5 flex items-center justify-between rounded-2xl border border-[rgba(120,180,255,0.18)] bg-[#070e1e]/90 p-4 shadow-inner">
           <div className="flex items-center gap-2.5">
-            <Wallet className="h-5 w-5 text-amber-600" />
+            <Wallet className="h-5 w-5 text-amber-400" />
             <div>
-              <span className="block text-[10px] font-bold uppercase text-slate-500">Shaxsiy Hamyon Balansi</span>
-              <strong className="text-lg font-black text-emerald-700 font-mono">${walletBalance.toFixed(2)}</strong>
+              <span className="block text-[10px] font-mono font-bold uppercase text-[#8fa2c6]">Shaxsiy Hamyon Balansi</span>
+              <strong className="text-lg font-bold text-emerald-400 font-mono">${walletBalance.toFixed(2)}</strong>
             </div>
           </div>
           <button
             type="button"
             onClick={() => { triggerClose(); onNeedTopUp(); }}
-            className="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition cursor-pointer"
+            className="ld-btn2 !py-1.5 !px-3 text-xs font-mono font-bold text-[#3fe0ff] cursor-pointer"
           >
-            + Hamyonni to‘ldirish
+            + To‘ldirish
           </button>
         </div>
 
         {error && (
-          <div className="mb-4 flex items-center gap-2 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+          <div className="mb-4 flex items-center gap-2.5 rounded-xl bg-rose-500/15 border border-rose-400/30 p-3.5 text-xs text-rose-300 animate-fade-in font-sans">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
             <span>{error}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold uppercase text-slate-700 mb-1.5">
+            <label className="block text-xs font-mono font-bold uppercase text-[#8fa2c6] mb-1.5">
               Treyder / Fondni Tanlang:
             </label>
             <select
               value={selectedPoolId}
               onChange={(e) => setSelectedPoolId(Number(e.target.value))}
-              className="w-full rounded-xl border border-slate-300 bg-white py-3 px-4 text-sm font-bold text-slate-900 focus:border-emerald-600 focus:outline-none shadow-xs"
+              className="w-full rounded-xl border border-[rgba(120,180,255,0.18)] bg-[#070e1e] py-3 px-4 text-xs text-white font-sans focus:border-[#3fe0ff] focus:outline-none shadow-inner"
             >
               {pools.map((p) => (
-                <option key={p.id} value={p.id}>
+                <option key={p.id} value={p.id} className="bg-[#091122] text-white">
                   {p.name} ({p.trader_name}) — NAV: ${p.current_nav} | ROI: {parseFloat(p.roi_percent) >= 0 ? '+' : ''}{p.roi_percent}%
                 </option>
               ))}
@@ -155,41 +162,41 @@ export const AllocateModal: React.FC<AllocateModalProps> = ({
           </div>
 
           {selectedPool && (
-            <div className="grid grid-cols-3 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-center text-xs">
+            <div className="grid grid-cols-3 gap-2 rounded-xl border border-[rgba(120,180,255,0.15)] bg-[#0b162c] p-3 text-center text-xs font-mono">
               <div>
-                <span className="block text-[10px] text-slate-500">Taqsimot</span>
-                <strong className="text-slate-900">
+                <span className="block text-[10px] text-[#8fa2c6] font-sans">Taqsimot</span>
+                <strong className="text-white text-[11px]">
                   {selectedPool.pool_type === 'MASTER'
                     ? '50% XF / 50% Siz'
                     : `${selectedPool.xf_fee_percent}/${selectedPool.trader_fee_percent}/50%`}
                 </strong>
               </div>
               <div>
-                <span className="block text-[10px] text-slate-500">Minimal</span>
-                <strong className="text-amber-800 font-mono">${selectedPool.min_investment_usd}</strong>
+                <span className="block text-[10px] text-[#8fa2c6] font-sans">Minimal</span>
+                <strong className="text-amber-300 font-mono">${selectedPool.min_investment_usd}</strong>
               </div>
               <div>
-                <span className="block text-[10px] text-slate-500">Taxminiy Units</span>
-                <strong className="text-emerald-700 font-mono">{estUnits.toFixed(4)}</strong>
+                <span className="block text-[10px] text-[#8fa2c6] font-sans">Taxminiy Units</span>
+                <strong className="text-emerald-400 font-mono">{estUnits.toFixed(4)}</strong>
               </div>
             </div>
           )}
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-bold uppercase text-slate-700">Ajratiladigan Summa (USD):</label>
+              <label className="block text-xs font-mono font-bold uppercase text-[#8fa2c6]">Ajratiladigan Summa (USD):</label>
               {walletBalance > 0 && (
                 <button
                   type="button"
                   onClick={() => setAmountUsd(walletBalance.toFixed(2))}
-                  className="text-[11px] font-bold text-amber-700 hover:underline cursor-pointer"
+                  className="text-[11px] font-mono font-bold text-amber-300 hover:underline cursor-pointer"
                 >
-                  Hammasini (${walletBalance.toFixed(2)})
+                  Hammasi (${walletBalance.toFixed(2)})
                 </button>
               )}
             </div>
             <div className="relative">
-              <span className="absolute left-3.5 top-3.5 text-slate-400 font-bold">$</span>
+              <span className="absolute left-3.5 top-3 text-[#3fe0ff] font-mono font-bold">$</span>
               <input
                 type="number"
                 min="1"
@@ -197,14 +204,14 @@ export const AllocateModal: React.FC<AllocateModalProps> = ({
                 required
                 value={amountUsd}
                 onChange={(e) => setAmountUsd(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-8 pr-4 text-sm text-slate-900 font-mono font-bold focus:border-emerald-600 focus:outline-none shadow-xs"
+                className="w-full rounded-xl border border-[rgba(120,180,255,0.18)] bg-[#070e1e] py-3 pl-8 pr-4 text-sm text-white font-mono font-bold focus:border-[#3fe0ff] focus:outline-none shadow-inner"
               />
             </div>
           </div>
 
           {selectedPool?.collection_status === 'TRADING' && (
-            <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 font-semibold flex items-center gap-2">
-              <Lock className="h-4 w-4 shrink-0 text-amber-700" />
+            <div className="rounded-xl border border-amber-400/35 bg-amber-400/15 p-3 text-xs text-amber-200 font-sans flex items-center gap-2">
+              <Lock className="h-4 w-4 shrink-0 text-amber-400" />
               <span>Ushbu poolda ayni paytda jonli savdo sessiyasi ketmoqda va yig‘im qulflangan. Sessiya yakunlangach yana mablag‘ ajratishingiz mumkin.</span>
             </div>
           )}
@@ -212,7 +219,7 @@ export const AllocateModal: React.FC<AllocateModalProps> = ({
           <button
             type="submit"
             disabled={loading || walletBalance <= 0 || selectedPool?.collection_status === 'TRADING'}
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 py-3.5 text-sm font-black text-white shadow-md hover:from-emerald-500 hover:to-teal-600 transition disabled:opacity-50 cursor-pointer"
+            className="ld-btn w-full !py-3.5 flex items-center justify-center gap-2 text-sm font-bold tracking-wide transition disabled:opacity-50 mt-4 cursor-pointer font-sans"
           >
             <span>
               {loading

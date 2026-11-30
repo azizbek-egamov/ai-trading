@@ -5,14 +5,8 @@ import { Reveal } from './Reveal';
 import {
   Layers,
   Clock,
-  TrendingUp,
-  Users,
-  ShieldCheck,
   ArrowRight,
-  CheckCircle2,
-  Calendar,
-  Lock,
-  DollarSign
+  Lock
 } from 'lucide-react';
 
 interface CollectionRoundsSectionProps {
@@ -42,20 +36,23 @@ export const CollectionRoundsSection: React.FC<CollectionRoundsSectionProps> = (
   const pastRounds = rounds.filter((r) => r.status === 'SETTLED');
 
   return (
-    <section id="collection-rounds" className="py-16 md:py-24 bg-slate-50 border-t border-slate-200">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="collection-rounds" className="relative py-16 md:py-24 border-t border-[rgba(120,180,255,0.12)]">
+      {/* Background ambient light */}
+      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-7xl h-[450px] bg-[radial-gradient(ellipse_at_center,rgba(61,149,255,0.06)_0%,transparent_75%)]" />
+
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <Reveal direction="up">
-          <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-black uppercase tracking-wider text-blue-700">
-              <Layers className="h-4 w-4" />
-              Yig‘imlar Davri & Katta Statistika
+          <div className="text-center max-w-3xl mx-auto space-y-3.5 mb-14">
+            <div className="ld-badge inline-flex items-center gap-2 font-mono text-xs">
+              <Layers className="h-4 w-4 text-[#3fe0ff]" />
+              <span>Yig‘imlar Davri & Katta Statistika</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight font-display">
               Shaffof Savdo Yig‘imlari va Real Tarix
             </h2>
-            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+            <p className="text-[#8fa2c6] text-sm sm:text-base leading-relaxed font-sans">
               Mablag‘lar doimiy xavf ostida turmaydi. Har bir trading sessiyasi oldidan aniq yig‘im o‘tkaziladi.
               Savdo davomida kapital qulflanadi va sessiya tugashi bilanoq foyda to‘liq taqsimlanadi.
             </p>
@@ -64,8 +61,8 @@ export const CollectionRoundsSection: React.FC<CollectionRoundsSectionProps> = (
 
         {/* 1. Active Collections Grid */}
         <div className="mb-14">
-          <h3 className="text-xs font-black uppercase tracking-[0.2em] text-emerald-700 mb-5 flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+          <h3 className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#3fe0ff] mb-6 flex items-center gap-2.5">
+            <span className="ld-live" />
             Hozirda Ochiq Yig‘imlar (Mablag‘ Ajratish Mumkin)
           </h3>
 
@@ -80,54 +77,54 @@ export const CollectionRoundsSection: React.FC<CollectionRoundsSectionProps> = (
                 return (
                   <div
                     key={round.id}
-                    className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm relative overflow-hidden flex flex-col justify-between hover:border-emerald-300 hover:shadow-md transition duration-300"
+                    className="ld-card !rounded-3xl !p-6 flex flex-col justify-between hover:border-[#3fe0ff]/50 transition duration-300"
                   >
                     {/* Top Status */}
                     <div>
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-black font-mono text-blue-700">
+                      <div className="flex items-center justify-between mb-4">
+                        <span className="rounded-lg bg-[#3d95ff]/15 border border-[#3d95ff]/35 px-2.5 py-1 text-[11px] font-mono font-bold text-[#3fe0ff]">
                           Round #{round.round_number}
                         </span>
                         {isTrading ? (
-                          <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[10px] font-black uppercase text-amber-700 flex items-center gap-1">
+                          <span className="rounded-full bg-amber-400/15 border border-amber-400/35 px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase text-amber-300 flex items-center gap-1">
                             <Lock className="h-3 w-3" />
                             Savdo Ketmoqda (Qulflangan)
                           </span>
                         ) : (
-                          <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-black uppercase text-emerald-700 flex items-center gap-1">
+                          <span className="rounded-full bg-emerald-500/15 border border-emerald-400/35 px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase text-emerald-300 flex items-center gap-1">
                             <Clock className="h-3 w-3" />
                             Yig‘im Ochiq
                           </span>
                         )}
                       </div>
 
-                      <h4 className="text-lg font-black text-slate-900">{round.pool_name}</h4>
-                      <p className="text-xs text-slate-600 font-semibold mb-4">
-                        Treyder: <span className="text-slate-800">{round.trader_name}</span>
+                      <h4 className="text-lg font-bold text-white font-display mb-1">{round.pool_name}</h4>
+                      <p className="text-xs text-[#8fa2c6] font-sans mb-4">
+                        Treyder: <span className="text-white font-bold">{round.trader_name}</span>
                       </p>
 
                       {/* Progress Bar */}
-                      <div className="space-y-1.5 mb-4">
+                      <div className="space-y-1.5 mb-5 bg-[#080e1e]/85 rounded-xl p-3 border border-[rgba(120,180,255,0.12)]">
                         <div className="flex justify-between text-xs font-mono">
-                          <span className="text-slate-500">Yig‘ilgan:</span>
-                          <strong className="text-emerald-700 font-black">
+                          <span className="text-[#8fa2c6]">Yig‘ilgan:</span>
+                          <strong className="text-[#3fe0ff] font-bold">
                             ${collected.toLocaleString()} / ${target.toLocaleString()}
                           </strong>
                         </div>
-                        <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                        <div className="h-2 w-full bg-[#101b38] rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-500"
+                            className="h-full bg-gradient-to-r from-[#3fe0ff] to-[#3d95ff] rounded-full transition-all duration-500"
                             style={{ width: `${progress}%` }}
                           />
                         </div>
-                        <div className="flex justify-between text-[11px] text-slate-500 font-mono">
+                        <div className="flex justify-between text-[11px] text-[#5e6f92] font-mono">
                           <span>{round.investors_count} nafar investor</span>
                           <span>{progress}% to‘ldi</span>
                         </div>
                       </div>
 
                       {round.notes && (
-                        <p className="text-xs text-slate-600 italic bg-slate-50 rounded-xl p-2.5 mb-4 border border-slate-200">
+                        <p className="text-xs text-[#cad8f0] italic bg-[#080e1e]/85 rounded-xl p-2.5 mb-5 border border-[rgba(120,180,255,0.12)] font-sans">
                           🎯 {round.notes}
                         </p>
                       )}
@@ -138,10 +135,10 @@ export const CollectionRoundsSection: React.FC<CollectionRoundsSectionProps> = (
                       type="button"
                       disabled={isTrading}
                       onClick={() => onOpenAllocateModal(round.pool)}
-                      className={`w-full inline-flex items-center justify-center gap-2 rounded-xl py-3 text-xs font-black transition ${
+                      className={`w-full inline-flex items-center justify-center gap-2 rounded-full py-3 text-xs font-bold transition font-sans cursor-pointer ${
                         isTrading
-                          ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                          : 'bg-gradient-to-r from-emerald-600 to-teal-700 text-white hover:from-emerald-500 hover:to-teal-600 shadow-sm'
+                          ? 'bg-[#101b38] text-[#5e6f92] cursor-not-allowed border border-[rgba(120,180,255,0.1)]'
+                          : 'ld-btn'
                       }`}
                     >
                       {isTrading ? (
@@ -158,7 +155,7 @@ export const CollectionRoundsSection: React.FC<CollectionRoundsSectionProps> = (
                 );
               })
             ) : (
-              <div className="col-span-full rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
+              <div className="col-span-full ld-card !rounded-2xl p-8 text-center text-[#8fa2c6] font-sans">
                 Ayni paytda yangi savdo yig‘imlari rejalashtirilmoqda. Tez orada e’lon qilinadi.
               </div>
             )}
@@ -166,18 +163,18 @@ export const CollectionRoundsSection: React.FC<CollectionRoundsSectionProps> = (
         </div>
 
         {/* 2. Historical Collection Rounds Table */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div className="ld-card !rounded-3xl !p-6 sm:!p-8 shadow-2xl relative overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 pb-5 border-b border-[rgba(120,180,255,0.15)]">
             <div>
-              <h3 className="text-xl font-black text-slate-900">
+              <h3 className="text-xl font-bold text-white font-display">
                 O‘tkazilgan Yig‘imlar Natijalari Tarixi
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#8fa2c6] font-sans mt-0.5">
                 Har bir yig‘im mustaqil audit qilinadi va barcha foydalar darhol taqsimlab beriladi.
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-black text-emerald-700">
+              <span className="rounded-full bg-emerald-500/15 border border-emerald-400/35 px-3 py-1 text-xs font-mono font-bold text-emerald-300">
                 🎯 100% Shaffof Natijalar
               </span>
             </div>
@@ -186,7 +183,7 @@ export const CollectionRoundsSection: React.FC<CollectionRoundsSectionProps> = (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500 uppercase font-black tracking-wider text-[10px]">
+                <tr className="border-b border-[rgba(120,180,255,0.12)] text-[#8fa2c6] uppercase font-mono font-bold tracking-wider text-[10px]">
                   <th className="py-3 px-3">Yig‘im (Round)</th>
                   <th className="py-3 px-3">Treyder / Pool</th>
                   <th className="py-3 px-3">Yig‘ilgan Mablag‘</th>
@@ -196,37 +193,37 @@ export const CollectionRoundsSection: React.FC<CollectionRoundsSectionProps> = (
                   <th className="py-3 px-3">Holati</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-mono">
+              <tbody className="divide-y divide-[rgba(120,180,255,0.08)] font-mono">
                 {pastRounds.map((round) => {
                   const profitPct = parseFloat(round.profit_percent || '0');
                   const profitUsd = parseFloat(round.profit_usd || '0');
 
                   return (
-                    <tr key={round.id} className="hover:bg-slate-50 transition">
-                      <td className="py-3.5 px-3 font-black text-blue-700">
+                    <tr key={round.id} className="hover:bg-[#101b38]/50 transition">
+                      <td className="py-3.5 px-3 font-bold text-[#3fe0ff]">
                         Round #{round.round_number}
                       </td>
-                      <td className="py-3.5 px-3 font-sans font-bold text-slate-900">
+                      <td className="py-3.5 px-3 font-sans font-bold text-white">
                         {round.pool_name}
                       </td>
-                      <td className="py-3.5 px-3 text-slate-700">
+                      <td className="py-3.5 px-3 text-[#cad8f0]">
                         ${parseFloat(round.collected_amount_usd).toLocaleString()}
                       </td>
-                      <td className="py-3.5 px-3 text-slate-500">
+                      <td className="py-3.5 px-3 text-[#8fa2c6]">
                         {round.investors_count} nafar
                       </td>
                       <td className="py-3.5 px-3">
-                        <span className={`font-black ${profitPct >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
+                        <span className={`font-bold ${profitPct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                           {profitPct >= 0 ? '+' : ''}{profitPct.toFixed(2)}%
                         </span>
                       </td>
                       <td className="py-3.5 px-3">
-                        <strong className="text-slate-900 font-black">
+                        <strong className="text-white font-bold">
                           {profitUsd >= 0 ? '+' : ''}${profitUsd.toFixed(2)}
                         </strong>
                       </td>
                       <td className="py-3.5 px-3">
-                        <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-black uppercase text-emerald-700">
+                        <span className="rounded-full bg-emerald-500/15 border border-emerald-400/35 px-2 py-0.5 text-[10px] font-mono font-bold uppercase text-emerald-300">
                           Yakunlandi
                         </span>
                       </td>
@@ -243,4 +240,3 @@ export const CollectionRoundsSection: React.FC<CollectionRoundsSectionProps> = (
     </section>
   );
 };
-

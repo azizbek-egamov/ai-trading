@@ -3,54 +3,73 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 interface UseModalAnimationOptions {
   isOpen: boolean;
   onClose: () => void;
-  duration?: number; // millisekundlarda, standart 220ms
+  duration?: number; // exit animation duration in ms (default 190ms)
 }
 
 export function useModalAnimation({
   isOpen,
   onClose,
-  duration = 220,
+  duration = 190,
 }: UseModalAnimationOptions) {
-  // DOMda mavjudligini boshqarish
   const [isRendered, setIsRendered] = useState(isOpen);
-  // Animatsiya holatini boshqarish (CSS transition uchun)
-  const [isVisible, setIsVisible] = useState(false);
-  const closingTimeoutRef = useRef<any>(null);
+  const [isClosing, setIsClosing] = useState(false);
+  const closingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
+  // React to external isOpen changes
   useEffect(() => {
     if (isOpen) {
-      if (closingTimeoutRef.current) clearTimeout(closingTimeoutRef.current);
+      if (closingTimerRef.current) {
+        clearTimeout(closingTimerRef.current);
+        closingTimerRef.current = null;
+      }
+      setIsClosing(false);
       setIsRendered(true);
-      // DOM to'liq joylashgach transitionni yoqish
-      const animFrame = requestAnimationFrame(() => {
-        setIsVisible(true);
-      });
-      return () => cancelAnimationFrame(animFrame);
     } else {
-      // Tashqaridan isOpen = false bo'lganda ham chiqish animatsiyasini ijro etish
-      setIsVisible(false);
-      closingTimeoutRef.current = setTimeout(() => {
-        setIsRendered(false);
-      }, duration);
-      return () => {
-        if (closingTimeoutRef.current) clearTimeout(closingTimeoutRef.current);
-      };
+      // If external isOpen switched to false while rendered and not already closing
+      setIsRendered((currentRendered) => {
+        if (currentRendered) {
+          setIsClosing(true);
+          if (closingTimerRef.current) clearTimeout(closingTimerRef.current);
+          closingTimerRef.current = setTimeout(() => {
+            setIsRendered(false);
+            setIsClosing(false);
+            closingTimerRef.current = null;
+          }, duration);
+        }
+        return currentRendered;
+      });
     }
   }, [isOpen, duration]);
 
-  // Foydalanuvchi tugma yoki ESC orqali modalni yopganda chaqiriladi
-  const triggerClose = useCallback(() => {
-    setIsVisible(false);
-    if (closingTimeoutRef.current) clearTimeout(closingTimeoutRef.current);
-    closingTimeoutRef.current = setTimeout(() => {
-      setIsRendered(false);
-      onClose();
-    }, duration);
-  }, [onClose, duration]);
-
-  // ESC tugmasi bosilganda silliq yopish
+  // Clean up timer on unmount ONLY
   useEffect(() => {
-    if (!isOpen) return;
+    return () => {
+      if (closingTimerRef.current) {
+        clearTimeout(closingTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Internal trigger (X button, backdrop click, Escape key)
+  const triggerClose = useCallback(() => {
+    setIsClosing((alreadyClosing) => {
+      if (alreadyClosing) return true;
+      if (closingTimerRef.current) clearTimeout(closingTimerRef.current);
+      closingTimerRef.current = setTimeout(() => {
+        setIsRendered(false);
+        setIsClosing(false);
+        closingTimerRef.current = null;
+        onCloseRef.current();
+      }, duration);
+      return true;
+    });
+  }, [duration]);
+
+  // ESC key handler
+  useEffect(() => {
+    if (!isOpen || isClosing) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -61,21 +80,18 @@ export function useModalAnimation({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, triggerClose]);
+  }, [isOpen, isClosing, triggerClose]);
 
   return {
     isRendered,
-    isVisible,
+    isVisible: !isClosing,
+    isClosing,
     triggerClose,
-    // Backdrop uchun silliq fade-in va fade-out klasslari
-    backdropClasses: `fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity duration-200 ease-out ${
-      isVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+    backdropClasses: `fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-[#03060f]/85 backdrop-blur-md overflow-y-auto ${
+      isClosing ? 'modal-backdrop-exit pointer-events-none' : 'modal-backdrop-enter'
     }`,
-    // Modal card uchun silliq scale, translateY va opacity klasslari
-    cardClasses: `transform transition-all duration-200 ease-out ${
-      isVisible
-        ? 'opacity-100 scale-100 translate-y-0'
-        : 'opacity-0 scale-95 translate-y-3'
+    cardClasses: `${
+      isClosing ? 'modal-card-exit' : 'modal-card-enter'
     }`,
   };
 }

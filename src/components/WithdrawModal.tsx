@@ -94,46 +94,53 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({ isOpen, onClose, o
       onClick={(e) => { if (e.target === e.currentTarget) triggerClose(); }}
       className={backdropClasses}
     >
-      <div ref={modalRef} className={`${cardClasses} relative w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto`}>
+      <div
+        ref={modalRef}
+        className={`${cardClasses} relative w-full max-w-md rounded-3xl border border-[rgba(120,180,255,0.25)] bg-[#091122]/95 backdrop-blur-2xl p-5 sm:p-7 md:p-8 shadow-[0_25px_60px_rgba(0,0,0,0.8)] max-h-[92vh] overflow-y-auto text-[#eaf2ff] my-auto`}
+      >
+        {/* Top ambient glow */}
+        <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-36 w-80 rounded-full bg-amber-400/10 blur-3xl" />
+
         <button
           onClick={triggerClose}
-          className="absolute right-5 top-5 text-slate-400 hover:text-slate-700 transition cursor-pointer"
+          className="absolute right-4 top-4 sm:right-5 sm:top-5 text-[#8fa2c6] hover:text-white transition cursor-pointer p-2 rounded-xl hover:bg-[#121c38] z-20"
+          aria-label="Yopish"
         >
           <X className="h-5 w-5" />
         </button>
 
-        <div className="flex items-center gap-3 mb-6">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-50 border border-amber-200 text-amber-700">
-            <ArrowUpRight className="h-6 w-6" />
+        <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[rgba(120,180,255,0.15)]">
+          <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-amber-400/15 border border-amber-400/35 text-amber-300 shrink-0">
+            <ArrowUpRight className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
-          <div>
-            <h3 className="text-xl font-black text-slate-900">Mablag‘ Yechib Olish</h3>
-            <span className="text-xs text-slate-500 font-medium">
-              Mavjud balans: <strong className="text-emerald-700 font-mono">${currentBalance.toFixed(2)}</strong>
+          <div className="min-w-0 pr-2">
+            <h3 className="text-lg sm:text-xl font-bold text-white font-display truncate">Mablag‘ Yechib Olish</h3>
+            <span className="text-xs text-[#8fa2c6] font-sans block truncate">
+              Mavjud balans: <strong className="text-emerald-400 font-mono whitespace-nowrap">${currentBalance.toFixed(2)}</strong>
             </span>
           </div>
         </div>
 
         {(error || user?.is_withdrawal_frozen) && (
-          <div className="mb-4 flex items-center gap-2 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-800">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+          <div className="mb-4 flex items-center gap-2.5 rounded-xl bg-rose-500/15 border border-rose-400/30 p-3.5 text-xs text-rose-300 animate-fade-in font-sans">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
             <span>{error || "Hisobingizdan pul yechish vaqtincha muzlatilgan."}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold uppercase text-slate-700 mb-1.5">
+            <label className="block text-xs font-mono font-bold uppercase text-[#8fa2c6] mb-1.5">
               Qaysi Manbadan Yechilsin?
             </label>
             <select
               value={source}
               onChange={(e) => setSource(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white py-3 px-4 text-xs text-slate-900 font-bold focus:border-emerald-600 focus:outline-none shadow-xs"
+              className="w-full rounded-xl border border-[rgba(120,180,255,0.18)] bg-[#070e1e] py-3 px-4 text-xs text-white font-sans focus:border-[#3fe0ff] focus:outline-none shadow-inner"
             >
-              <option value="wallet">Asosiy Hamyon (${walletBalance.toFixed(2)})</option>
+              <option value="wallet" className="bg-[#091122] text-white">Asosiy Hamyon (${walletBalance.toFixed(2)})</option>
               {positions.map((pos) => (
-                <option key={pos.pool_id} value={String(pos.pool_id)}>
+                <option key={pos.pool_id} value={String(pos.pool_id)} className="bg-[#091122] text-white">
                   {pos.pool_name} — ${parseFloat(pos.current_value_usd).toFixed(2)} ({pos.units} units)
                 </option>
               ))}
@@ -141,11 +148,11 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({ isOpen, onClose, o
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase text-slate-700 mb-1.5">
+            <label className="block text-xs font-mono font-bold uppercase text-[#8fa2c6] mb-1.5">
               Yechiladigan Summa (USD):
             </label>
             <div className="relative">
-              <span className="absolute left-3.5 top-3.5 text-slate-400 font-bold">$</span>
+              <span className="absolute left-3.5 top-3 text-[#3fe0ff] font-mono font-bold">$</span>
               <input
                 type="number"
                 min="1"
@@ -154,13 +161,13 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({ isOpen, onClose, o
                 required
                 value={amountUsd}
                 onChange={(e) => setAmountUsd(parseFloat(e.target.value) || 0)}
-                className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-8 pr-4 text-sm text-slate-900 font-mono font-bold focus:border-emerald-600 focus:outline-none shadow-xs"
+                className="w-full rounded-xl border border-[rgba(120,180,255,0.18)] bg-[#070e1e] py-3 pl-8 pr-4 text-sm text-white font-mono font-bold focus:border-[#3fe0ff] focus:outline-none shadow-inner"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase text-slate-700 mb-1.5">
+            <label className="block text-xs font-mono font-bold uppercase text-[#8fa2c6] mb-1.5">
               Qabul Qiluvchi Karta Raqami (Uzcard / Humo):
             </label>
             <input
@@ -169,12 +176,12 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({ isOpen, onClose, o
               value={cardNumber}
               onChange={(e) => setCardNumber(e.target.value)}
               placeholder="8600 **** **** ****"
-              className="w-full rounded-xl border border-slate-300 bg-white py-3 px-4 text-sm text-slate-900 font-mono font-bold focus:border-emerald-600 focus:outline-none shadow-xs"
+              className="w-full rounded-xl border border-[rgba(120,180,255,0.18)] bg-[#070e1e] py-3 px-4 text-sm text-white font-mono font-bold focus:border-[#3fe0ff] focus:outline-none shadow-inner tracking-wider"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase text-slate-700 mb-1.5">
+            <label className="block text-xs font-mono font-bold uppercase text-[#8fa2c6] mb-1.5">
               Karta Egasining Ism-Familiyasi:
             </label>
             <input
@@ -183,14 +190,14 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({ isOpen, onClose, o
               value={cardHolder}
               onChange={(e) => setCardHolder(e.target.value)}
               placeholder="Masalan: JAVOHIR ALIYEV"
-              className="w-full rounded-xl border border-slate-300 bg-white py-3 px-4 text-sm text-slate-900 font-bold uppercase focus:border-emerald-600 focus:outline-none shadow-xs"
+              className="w-full rounded-xl border border-[rgba(120,180,255,0.18)] bg-[#070e1e] py-3 px-4 text-sm text-white font-sans font-bold uppercase focus:border-[#3fe0ff] focus:outline-none shadow-inner"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading || !!user?.is_withdrawal_frozen}
-            className="w-full rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 py-3.5 text-sm font-black text-slate-950 shadow-md hover:from-amber-400 hover:to-amber-500 transition disabled:opacity-50 mt-2 cursor-pointer"
+            className="w-full rounded-full bg-gradient-to-r from-amber-500 to-amber-600 py-3.5 text-sm font-bold text-slate-950 shadow-[0_10px_25px_rgba(245,158,11,0.3)] hover:from-amber-400 hover:to-amber-500 transition disabled:opacity-50 mt-4 cursor-pointer font-sans"
           >
             {loading ? 'Yuborilmoqda...' : 'Yechish So‘rovini Yuborish'}
           </button>

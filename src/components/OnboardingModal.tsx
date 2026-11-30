@@ -1,26 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { formatUzbekPhone, cleanUzbekPhone, isValidUzbekPhone } from '../utils/phone';
+import { useModalAnimation } from '../hooks/useModalAnimation';
 import {
   X,
   TrendingUp,
   Zap,
-  ShieldCheck,
-  Award,
   ArrowRight,
   ArrowLeft,
-  PieChart,
   User,
   Phone,
   Lock,
   Sparkles,
   CheckCircle2,
-  FileText,
-  AlertCircle
+  AlertCircle,
+  DollarSign
 } from 'lucide-react';
 
 interface OnboardingModalProps {
   isOpen: boolean;
+  initialRole?: 'INVESTOR' | 'TRADER' | null;
   onClose: () => void;
   onFinishInvestor?: (plannedAmount: number, strategy: string) => void;
   onFinishTrader?: () => void;
@@ -28,37 +27,58 @@ interface OnboardingModalProps {
 
 export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   isOpen,
+  initialRole,
   onClose,
   onFinishInvestor,
   onFinishTrader,
 }) => {
   const { user, isAuthenticated, register, saveOnboarding } = useAuth();
 
-  // Wizard state: 1 = Goal, 2 = Strategy/Preferences, 3 = Confirmation & Launch
+  const { isRendered, triggerClose, backdropClasses, cardClasses } = useModalAnimation({
+    isOpen,
+    onClose,
+  });
+
+  // Step 1: Role, Step 2: Amount / Prop Plan, Step 3: Auth & Payment Handover
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [roleGoal, setRoleGoal] = useState<'INVESTOR' | 'TRADER'>('INVESTOR');
 
   // Investor branch state
-  const [investorStrategy, setInvestorStrategy] = useState<'MULTI' | 'SINGLE' | 'MASTER'>('MULTI');
   const [investmentAmount, setInvestmentAmount] = useState<number>(500);
-  const [riskTolerance, setRiskTolerance] = useState<'CONSERVATIVE' | 'BALANCED' | 'AGGRESSIVE'>('BALANCED');
 
   // Trader branch state
-  const [experienceLevel, setExperienceLevel] = useState<'BEGINNER' | 'INTERMEDIATE' | 'PRO'>('INTERMEDIATE');
-  const [targetCapital, setTargetCapital] = useState<number>(10000);
-  const [preferredPair, setPreferredPair] = useState<string>('EURUSD & XAUUSD (Oltin)');
+  const [traderTrack, setTraderTrack] = useState<'PROP_10K' | 'SIGNALS'>('PROP_10K');
+  const targetCapital = 10000;
 
-  // Form registration state (used if not already authenticated)
+  // Form registration state (for unauthenticated visitors)
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('+998 ');
   const [password, setPassword] = useState('');
-  const [refCode, setRefCode] = useState('');
-  
+  const [refCode, setRefCode] = useState(() => localStorage.getItem('xf_ref') || '');
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [completedSuccess, setCompletedSuccess] = useState(false);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (isOpen) {
+      setError(null);
+      setCompletedSuccess(false);
+      const storedRef = localStorage.getItem('xf_ref') || '';
+      if (storedRef) setRefCode(storedRef);
+      if (initialRole === 'INVESTOR') {
+        setRoleGoal('INVESTOR');
+        setStep(2);
+      } else if (initialRole === 'TRADER') {
+        setRoleGoal('TRADER');
+        setStep(2);
+      } else {
+        setStep(1);
+      }
+    }
+  }, [isOpen, initialRole]);
+
+  if (!isRendered) return null;
 
   const isMandatory = isAuthenticated && user && !user.is_onboarded;
 
@@ -66,24 +86,25 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const estimatedMonthlyRoi = 0.148; // ~14.8%
   const estimatedProfitUsd = Math.round(investmentAmount * estimatedMonthlyRoi);
   const estimatedAnnualProfitUsd = Math.round(investmentAmount * estimatedMonthlyRoi * 12);
+  const approxUzsAmount = Math.round(investmentAmount * 12800).toLocaleString();
+  const approxUzsMonthlyProfit = Math.round(estimatedProfitUsd * 12800).toLocaleString();
 
   const handleNextFromGoal = (goal: 'INVESTOR' | 'TRADER') => {
     setRoleGoal(goal);
     setStep(2);
   };
 
-  // 1. Authenticated User: Submit Onboarding to Backend
+  // 1. Authenticated User: Submit Onboarding and trigger deposit/prop immediately
   const handleSaveAuthOnboarding = async () => {
     setLoading(true);
     setError(null);
     try {
       const answers = {
         role_goal: roleGoal,
-        strategy: roleGoal === 'INVESTOR' ? investorStrategy : 'PROP_TRADER',
+        strategy: roleGoal === 'INVESTOR' ? 'MASTER' : 'PROP_TRADER',
         planned_amount_usd: roleGoal === 'INVESTOR' ? investmentAmount : targetCapital,
-        risk_tolerance: riskTolerance,
-        experience_level: roleGoal === 'TRADER' ? experienceLevel : 'INVESTOR',
-        preferred_pair: preferredPair,
+        risk_tolerance: 'BALANCED',
+        experience_level: roleGoal === 'TRADER' ? 'INTERMEDIATE' : 'INVESTOR',
         target_capital_usd: targetCapital,
         completed_at_ip: window.location.hostname,
         user_agent: navigator.userAgent,
@@ -92,44 +113,40 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       const res = await saveOnboarding({
         goal: roleGoal,
         investment_plan_usd: roleGoal === 'INVESTOR' ? investmentAmount : targetCapital,
-        investment_strategy: roleGoal === 'INVESTOR' ? investorStrategy : 'PROP_TRADER',
-        risk_tolerance: riskTolerance,
-        experience_level: roleGoal === 'TRADER' ? experienceLevel : 'INVESTOR',
+        investment_strategy: roleGoal === 'INVESTOR' ? 'MASTER' : 'PROP_TRADER',
+        risk_tolerance: 'BALANCED',
+        experience_level: roleGoal === 'TRADER' ? 'INTERMEDIATE' : 'INVESTOR',
         answers,
       });
 
       if (!res.success) {
-        setError(res.error || "Kvest ma'lumotlarini saqlashda xatolik.");
+        setError(res.error || "Ma'lumotlarni saqlashda xatolik.");
         return;
       }
 
       setCompletedSuccess(true);
       setTimeout(() => {
-        onClose();
+        triggerClose();
         if (roleGoal === 'INVESTOR' && onFinishInvestor) {
-          onFinishInvestor(investmentAmount, investorStrategy);
+          onFinishInvestor(investmentAmount, 'MASTER');
         } else if (onFinishTrader) {
           onFinishTrader();
         }
-      }, 1500);
+      }, 1000);
     } catch (err: any) {
-      setError(err?.response?.data?.error || "Kvest saqlashda kutilmagan xatolik yuz berdi.");
+      setError(err?.response?.data?.error || "Kutilmagan xatolik yuz berdi.");
     } finally {
       setLoading(false);
     }
   };
 
-  // 2. Unauthenticated User: Register & Submit Onboarding to Backend
+  // 2. Unauthenticated Visitor: Instant Register + Launch Deposit / Prop
   const handleSubmitRegistration = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    if (!fullName.trim()) {
-      setError("Iltimos, to‘liq ismingizni kiriting.");
-      return;
-    }
     if (!isValidUzbekPhone(phone)) {
-      setError("Iltimos, to‘g‘ri O‘zbekiston telefon raqamini kiriting (+998 XX XXX XX XX).");
+      setError("Iltimos, telefon raqamini to‘liq kiriting (+998 XX XXX XX XX)");
       return;
     }
     if (password.length < 6) {
@@ -138,25 +155,31 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     }
 
     setLoading(true);
+    const rawPhone = cleanUzbekPhone(phone);
+
     try {
-      const cleanPhone = cleanUzbekPhone(phone);
+      const answers = {
+        role_goal: roleGoal,
+        strategy: roleGoal === 'INVESTOR' ? 'MASTER' : 'PROP_TRADER',
+        planned_amount_usd: roleGoal === 'INVESTOR' ? investmentAmount : targetCapital,
+        risk_tolerance: 'BALANCED',
+        experience_level: roleGoal === 'TRADER' ? 'INTERMEDIATE' : 'INVESTOR',
+        target_capital_usd: targetCapital,
+        completed_at_ip: window.location.hostname,
+        user_agent: navigator.userAgent,
+      };
+
       const onboardingData = {
         goal: roleGoal,
         investment_plan_usd: roleGoal === 'INVESTOR' ? investmentAmount : targetCapital,
-        investment_strategy: roleGoal === 'INVESTOR' ? investorStrategy : 'PROP_TRADER',
-        risk_tolerance: riskTolerance,
-        experience_level: roleGoal === 'TRADER' ? experienceLevel : 'INVESTOR',
-        answers: {
-          role_goal: roleGoal,
-          strategy: roleGoal === 'INVESTOR' ? investorStrategy : 'PROP_TRADER',
-          planned_amount_usd: roleGoal === 'INVESTOR' ? investmentAmount : targetCapital,
-          risk_tolerance: riskTolerance,
-          experience_level: roleGoal === 'TRADER' ? experienceLevel : 'INVESTOR',
-          preferred_pair: preferredPair,
-        }
+        investment_strategy: roleGoal === 'INVESTOR' ? 'MASTER' : 'PROP_TRADER',
+        risk_tolerance: 'BALANCED',
+        experience_level: roleGoal === 'TRADER' ? 'INTERMEDIATE' : 'INVESTOR',
+        answers,
       };
 
-      const res = await register(fullName.trim(), cleanPhone, password, refCode || undefined, onboardingData);
+      const res = await register(fullName, rawPhone, password, refCode, onboardingData);
+
       if (!res.success) {
         setError(res.error || "Ro‘yxatdan o‘tishda xatolik yuz berdi.");
         return;
@@ -164,13 +187,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
       setCompletedSuccess(true);
       setTimeout(() => {
-        onClose();
+        triggerClose();
         if (roleGoal === 'INVESTOR' && onFinishInvestor) {
-          onFinishInvestor(investmentAmount, investorStrategy);
+          onFinishInvestor(investmentAmount, 'MASTER');
         } else if (onFinishTrader) {
           onFinishTrader();
         }
-      }, 1500);
+      }, 1000);
     } catch (err: any) {
       setError(err.response?.data?.error || err.response?.data?.phone?.[0] || "Ro‘yxatdan o‘tishda xatolik yuz berdi.");
     } finally {
@@ -179,128 +202,127 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-2xl rounded-3xl border border-slate-200 bg-white shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+    <div
+      onClick={(e) => { if (e.target === e.currentTarget && !isMandatory) triggerClose(); }}
+      className={backdropClasses}
+    >
+      <div className={`${cardClasses} relative w-full max-w-xl rounded-3xl border border-[rgba(120,180,255,0.25)] bg-[#091122]/95 backdrop-blur-2xl shadow-[0_25px_60px_rgba(0,0,0,0.85)] overflow-hidden max-h-[92vh] flex flex-col text-[#eaf2ff] my-auto`}>
 
         {/* Modal Header */}
-        <div className="relative flex items-center justify-between border-b border-slate-200 px-6 py-4 bg-slate-50 shrink-0">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <Sparkles className="h-5 w-5" />
+        <div className="relative flex items-center justify-between border-b border-[rgba(120,180,255,0.15)] px-4 sm:px-6 py-3.5 sm:py-4 bg-[#060a16] shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 pr-2">
+            <span className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-2xl bg-[#3d95ff]/15 text-[#3fe0ff] border border-[#3d95ff]/35 shadow-inner shrink-0">
+              <Sparkles className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
-            <div>
-              <h3 className="text-base sm:text-lg font-black text-slate-900">
-                {step === 1 && "Xorazm Forex Investitsiya Kvesti"}
-                {step === 2 && (roleGoal === 'INVESTOR' ? "Sarmoya Strategiyangiz & Xatarlar" : "Treyderlik Tajribasi & Prop Shartlari")}
-                {step === 3 && (isAuthenticated ? "Profilni Tasdiqlash & Kelishuv" : "Shaxsiy Hisobni Faollashtirish")}
+            <div className="min-w-0">
+              <h3 className="text-sm sm:text-base font-bold text-white font-['Unbounded',sans-serif] truncate">
+                {step === 1 && "Yo‘nalishni Tanlang"}
+                {step === 2 && (roleGoal === 'INVESTOR' ? "Sarmoya Miqdorini Belgilang" : "Treyderlik Imtihoni")}
+                {step === 3 && (isAuthenticated ? "Hisobni Tasdiqlash" : "Tezkor Ro‘yxatdan O‘tish")}
               </h3>
-              <p className="text-xs text-slate-500 font-medium">
-                Bosqich {step} / 3 — 30 soniyalik shaxsiy investor/treyder profili
+              <p className="text-[11px] text-[#8fa2c6] font-mono truncate">
+                {step === 1 && "1-Bosqich — Maqsadni tanlang"}
+                {step === 2 && "2-Bosqich — Reja va hisob-kitob"}
+                {step === 3 && "3-Bosqich — Kassa va tasdiqlash"}
               </p>
             </div>
           </div>
           {!isMandatory && (
             <button
-              onClick={onClose}
-              className="rounded-full p-2 text-slate-400 hover:bg-slate-200 hover:text-slate-700 transition cursor-pointer"
+              onClick={triggerClose}
+              className="rounded-xl p-2 text-[#8fa2c6] hover:bg-[#121c38] hover:text-white transition cursor-pointer shrink-0"
+              aria-label="Yopish"
             >
               <X className="h-5 w-5" />
             </button>
           )}
         </div>
 
-        {/* Mandatory Notification banner if logged in without completing quest */}
-        {isMandatory && (
-          <div className="bg-amber-50 border-b border-amber-200 px-6 py-2.5 flex items-center gap-2 text-xs text-amber-900 font-semibold shrink-0">
-            <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" />
-            <span>Platformadan to‘liq foydalanish va investor kelishuvi uchun kvestni yakunlashingiz so‘raladi (+50 XP ball).</span>
-          </div>
-        )}
-
         {/* Modal Body */}
-        <div className="p-6 sm:p-8 space-y-6 overflow-y-auto flex-1">
+        <div className="p-5 sm:p-7 space-y-5 overflow-y-auto flex-1 font-sans">
 
           {/* Success Splash */}
           {completedSuccess ? (
-            <div className="py-12 text-center space-y-4">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-emerald-100 text-emerald-700 border border-emerald-200 shadow-sm animate-bounce">
+            <div className="py-10 text-center space-y-4">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-emerald-500/20 text-emerald-400 border border-emerald-400/40 shadow-[0_0_25px_rgba(16,185,129,0.3)] animate-bounce">
                 <CheckCircle2 className="h-8 w-8" />
               </div>
-              <h4 className="text-2xl font-black text-slate-900">
-                Kvest Muvaffaqiyatli Yakunlandi!
+              <h4 className="text-2xl font-bold text-white font-['Unbounded',sans-serif]">
+                Hisobingiz Muvaffaqiyatli Ochildi!
               </h4>
-              <p className="text-sm text-slate-600 max-w-md mx-auto">
-                Sizning investitsiya profillaringiz saqlandi va hisobingizga <strong>+50 XP ball</strong> qo‘shildi. Boshqaruv kabinetiga yo‘naltirilmoqdasiz...
+              <p className="text-sm text-[#8fa2c6] max-w-sm mx-auto">
+                {roleGoal === 'INVESTOR'
+                  ? "Siz uchun maxsus to‘lov kartasi va kassa oynasi ochilmoqda..."
+                  : "Siz uchun 100 000 so‘mlik imtihon to‘lov arizasi ochilmoqda..."}
               </p>
             </div>
           ) : (
             <>
               {/* ================= STEP 1: GOAL SELECTION ================= */}
               {step === 1 && (
-                <div className="space-y-6">
-                  <div className="text-center max-w-md mx-auto space-y-2">
-                    <span className="text-xs font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                      1-Bosqich: Asosiy Maqsad
-                    </span>
-                    <h4 className="text-xl sm:text-2xl font-black text-slate-900 pt-1">
-                      Siz platformamizdan qanday maqsadda foydalanmoqchisiz?
+                <div className="space-y-4">
+                  <div className="text-center max-w-md mx-auto space-y-1">
+                    <h4 className="text-base sm:text-lg font-bold text-white font-['Unbounded',sans-serif] leading-snug">
+                      Sizning asosiy maqsadingiz nima?
                     </h4>
-                    <p className="text-xs sm:text-sm text-slate-600">
-                      Tanlovingiz kelgusidagi shartnoma va profil sozlamalariga asos bo‘ladi.
+                    <p className="text-xs text-[#8fa2c6]">
+                      Ikkala yo‘nalish ham mutlaqo shaffof va himoyalangan.
                     </p>
                   </div>
 
-                  <div className="grid gap-4 sm:grid-cols-2 pt-2">
+                  <div className="grid gap-3.5 pt-1">
                     {/* Option A: Investor */}
                     <button
                       type="button"
                       onClick={() => handleNextFromGoal('INVESTOR')}
-                      className={`group relative rounded-2xl border-2 p-6 text-left transition hover:border-emerald-500 hover:bg-emerald-50/30 hover:shadow-md cursor-pointer ${
-                        roleGoal === 'INVESTOR' ? 'border-emerald-600 bg-emerald-50/50' : 'border-slate-200 bg-slate-50'
-                      }`}
+                      className="group relative rounded-2xl border-2 border-[rgba(120,180,255,0.2)] bg-[#070e1e] p-4 sm:p-5 text-left transition hover:border-[#3fe0ff] hover:bg-[#0c1a38] hover:shadow-[0_10px_30px_rgba(61,149,255,0.2)] cursor-pointer flex items-center justify-between"
                     >
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 border border-emerald-200 mb-4 group-hover:scale-105 transition">
-                        <TrendingUp className="h-6 w-6" />
+                      <div className="flex items-center gap-3.5 sm:gap-4 flex-1 min-w-0 pr-2">
+                        <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-[#3d95ff]/15 text-[#3fe0ff] border border-[#3d95ff]/35 group-hover:scale-105 transition shrink-0">
+                          <TrendingUp className="h-5 w-5 sm:h-6 sm:w-6" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="whitespace-nowrap shrink-0 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-0.5 text-[9px] font-mono font-bold uppercase text-emerald-300">
+                              Passiv Foyda
+                            </span>
+                          </div>
+                          <h5 className="text-sm sm:text-base font-bold text-white font-['Unbounded',sans-serif] group-hover:text-[#3fe0ff] transition whitespace-nowrap">
+                            Men Investorman
+                          </h5>
+                          <p className="text-xs text-[#8fa2c6] mt-1 font-sans leading-relaxed">
+                            Pulimni boshqaruvga berib, oyiga 12%-15% sof daromad olmoqchiman.
+                          </p>
+                        </div>
                       </div>
-                      <span className="inline-block rounded-full bg-emerald-100 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-black uppercase text-emerald-800 mb-2">
-                        Passiv Daromad
-                      </span>
-                      <h5 className="text-lg font-black text-slate-900 group-hover:text-emerald-800 transition">
-                        Men Investorsman
-                      </h5>
-                      <p className="text-xs text-slate-600 leading-relaxed mt-1">
-                        Menda erkin mablag‘ bor. Sertifikatlangan treyderlarga investitsiya qilib, 50/50 taqsimotda barqaror passiv daromad olmoqchiman.
-                      </p>
-                      <div className="mt-4 flex items-center gap-1 text-xs font-black text-emerald-700">
-                        <span>Reja tanlash</span>
-                        <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition" />
-                      </div>
+                      <ArrowRight className="h-5 w-5 text-[#3fe0ff] group-hover:translate-x-1 transition shrink-0 ml-1" />
                     </button>
 
                     {/* Option B: Trader */}
                     <button
                       type="button"
                       onClick={() => handleNextFromGoal('TRADER')}
-                      className={`group relative rounded-2xl border-2 p-6 text-left transition hover:border-amber-500 hover:bg-amber-50/30 hover:shadow-md cursor-pointer ${
-                        roleGoal === 'TRADER' ? 'border-amber-500 bg-amber-50/50' : 'border-slate-200 bg-slate-50'
-                      }`}
+                      className="group relative rounded-2xl border-2 border-[rgba(120,180,255,0.2)] bg-[#070e1e] p-4 sm:p-5 text-left transition hover:border-amber-400 hover:bg-[#1a171e] hover:shadow-[0_10px_30px_rgba(245,158,11,0.2)] cursor-pointer flex items-center justify-between"
                     >
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-800 border border-amber-200 mb-4 group-hover:scale-105 transition">
-                        <Zap className="h-6 w-6" />
+                      <div className="flex items-center gap-3.5 sm:gap-4 flex-1 min-w-0 pr-2">
+                        <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300 border border-amber-400/35 group-hover:scale-105 transition shrink-0">
+                          <Zap className="h-5 w-5 sm:h-6 sm:w-6" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="whitespace-nowrap shrink-0 rounded-full bg-amber-400/20 border border-amber-400/40 px-2.5 py-0.5 text-[9px] font-mono font-bold uppercase text-amber-300">
+                              $10 000 Kapital
+                            </span>
+                          </div>
+                          <h5 className="text-sm sm:text-base font-bold text-white font-['Unbounded',sans-serif] group-hover:text-amber-300 transition whitespace-nowrap">
+                            Men Treyderman
+                          </h5>
+                          <p className="text-xs text-[#8fa2c6] mt-1 font-sans leading-relaxed">
+                            100 000 so‘mga imtihon topshirib, $10 000 real kapitalni boshqarmoqchiman.
+                          </p>
+                        </div>
                       </div>
-                      <span className="inline-block rounded-full bg-amber-100 border border-amber-200 px-2.5 py-0.5 text-[10px] font-black uppercase text-amber-800 mb-2">
-                        Kapital Boshqaruvi
-                      </span>
-                      <h5 className="text-lg font-black text-slate-900 group-hover:text-amber-800 transition">
-                        Men Treyderman
-                      </h5>
-                      <p className="text-xs text-slate-600 leading-relaxed mt-1">
-                        Men bozorlarda savdo qila olaman. O‘z pulimni xavfga qo‘ymasdan, 100 000 so‘mga imtihon topshirib $10 000 kapitalni boshqarmoqchiman.
-                      </p>
-                      <div className="mt-4 flex items-center gap-1 text-xs font-black text-amber-800">
-                        <span>Prop shartlari</span>
-                        <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition" />
-                      </div>
+                      <ArrowRight className="h-5 w-5 text-amber-300 group-hover:translate-x-1 transition shrink-0 ml-1" />
                     </button>
                   </div>
                 </div>
@@ -308,159 +330,78 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
               {/* ================= STEP 2: INVESTOR BRANCH ================= */}
               {step === 2 && roleGoal === 'INVESTOR' && (
-                <div className="space-y-6">
-                  {/* Strategy Cards */}
-                  <div className="space-y-3">
-                    <label className="text-xs font-black uppercase tracking-wider text-slate-700 block">
-                      1. Mablag‘ingizni qanday taqsimlashni ma'qul ko‘rasiz?
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-xs font-mono font-bold uppercase tracking-wider text-[#8fa2c6] block mb-2">
+                      Qancha sarmoya kiritmoqchisiz?
                     </label>
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      <div
-                        onClick={() => setInvestorStrategy('MULTI')}
-                        className={`cursor-pointer rounded-2xl border-2 p-4 transition ${
-                          investorStrategy === 'MULTI'
-                            ? 'border-emerald-600 bg-emerald-50/70 shadow-xs'
-                            : 'border-slate-200 bg-white hover:border-slate-300'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-2">
-                          <PieChart className="h-5 w-5 text-emerald-700" />
-                          <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[9px] font-black text-emerald-800 uppercase">
-                            Tavsiya
-                          </span>
-                        </div>
-                        <strong className="block text-sm font-black text-slate-900">Multi-Taqsimot</strong>
-                        <span className="text-[11px] text-slate-600 leading-tight block mt-1">
-                          Riskni kamaytirish maqsadida pulni bir nechta mustaqil treyderlarga bo‘lish.
-                        </span>
-                      </div>
 
-                      <div
-                        onClick={() => setInvestorStrategy('SINGLE')}
-                        className={`cursor-pointer rounded-2xl border-2 p-4 transition ${
-                          investorStrategy === 'SINGLE'
-                            ? 'border-emerald-600 bg-emerald-50/70 shadow-xs'
-                            : 'border-slate-200 bg-white hover:border-slate-300'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-2">
-                          <Award className="h-5 w-5 text-cyan-700" />
-                        </div>
-                        <strong className="block text-sm font-black text-slate-900">Yagona Top Treyder</strong>
-                        <span className="text-[11px] text-slate-600 leading-tight block mt-1">
-                          Platformada eng yuqori natija va kam drawdown ko‘rsatgan 1 ta treyder tanlovi.
-                        </span>
-                      </div>
-
-                      <div
-                        onClick={() => setInvestorStrategy('MASTER')}
-                        className={`cursor-pointer rounded-2xl border-2 p-4 transition ${
-                          investorStrategy === 'MASTER'
-                            ? 'border-emerald-600 bg-emerald-50/70 shadow-xs'
-                            : 'border-slate-200 bg-white hover:border-slate-300'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-2">
-                          <ShieldCheck className="h-5 w-5 text-amber-700" />
-                        </div>
-                        <strong className="block text-sm font-black text-slate-900">XF Master Fond</strong>
-                        <span className="text-[11px] text-slate-600 leading-tight block mt-1">
-                          Xorazm Forex bosh g‘aznasi orqali konservativ va kafolatlangan savdo.
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Risk Tolerance */}
-                  <div className="space-y-2">
-                    <label className="text-xs font-black uppercase tracking-wider text-slate-700 block">
-                      2. Xatarlarga (Risk) bo‘lgan munosabatingiz:
-                    </label>
-                    <div className="grid grid-cols-3 gap-2.5">
-                      {[
-                        { id: 'CONSERVATIVE', label: 'Konservativ', desc: 'Minimal risk, 8-12%/oy' },
-                        { id: 'BALANCED', label: 'Muvozanatli', desc: 'O‘rtacha risk, 14-20%/oy' },
-                        { id: 'AGGRESSIVE', label: 'Agressiv', desc: 'Yuqori daromad, 25%+/oy' },
-                      ].map((item) => (
+                    {/* Quick Preset Chips */}
+                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-3">
+                      {[100, 250, 500, 1000, 2500, 5000].map((amt) => (
                         <button
-                          key={item.id}
+                          key={amt}
                           type="button"
-                          onClick={() => setRiskTolerance(item.id as any)}
-                          className={`p-3 rounded-xl border text-left transition cursor-pointer ${
-                            riskTolerance === item.id
-                              ? 'border-emerald-600 bg-emerald-50 text-slate-900 font-bold'
-                              : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                          onClick={() => setInvestmentAmount(amt)}
+                          className={`py-2 px-2 rounded-xl text-xs font-mono font-bold transition cursor-pointer border ${
+                            investmentAmount === amt
+                              ? 'border-[#3fe0ff] bg-[#3fe0ff]/20 text-[#3fe0ff] shadow-sm'
+                              : 'border-white/10 bg-[#070e1e] text-[#8fa2c6] hover:border-white/20 hover:text-white'
                           }`}
                         >
-                          <span className="block text-xs font-black">{item.label}</span>
-                          <span className="block text-[10px] text-slate-500 mt-0.5">{item.desc}</span>
+                          ${amt.toLocaleString()}
                         </button>
                       ))}
                     </div>
+
+                    {/* Custom Input */}
+                    <div className="relative">
+                      <DollarSign className="absolute left-3.5 top-3.5 h-4 w-4 text-[#3fe0ff]" />
+                      <input
+                        type="number"
+                        min="50"
+                        step="50"
+                        value={investmentAmount}
+                        onChange={(e) => setInvestmentAmount(Math.max(50, Number(e.target.value)))}
+                        className="w-full rounded-xl border border-white/15 bg-[#060a16] py-3 pl-10 pr-24 text-base font-mono font-bold text-white focus:border-[#3fe0ff] focus:outline-none"
+                      />
+                      <span className="absolute right-3.5 top-3.5 text-xs font-mono text-[#8fa2c6]">
+                        ≈ {approxUzsAmount} UZS
+                      </span>
+                    </div>
                   </div>
 
-                  {/* Interactive Investment Slider */}
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-4">
+                  {/* Return Preview Box */}
+                  <div className="rounded-2xl border border-emerald-400/30 bg-[#091f1c] p-4 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-black uppercase text-slate-700">
-                        3. Rejalashtirilgan Boshlang‘ich Sarmoya:
+                      <span className="text-[11px] font-mono font-bold uppercase text-emerald-300">
+                        Kutilayotgan Oylik Sof Daromad:
                       </span>
-                      <span className="text-2xl font-black font-mono text-emerald-700">
-                        ${investmentAmount.toLocaleString()}
-                      </span>
+                      <strong className="text-lg font-bold font-mono text-emerald-400">
+                        +${estimatedProfitUsd} / oy
+                      </strong>
                     </div>
-
-                    <input
-                      type="range"
-                      min="50"
-                      max="10000"
-                      step="50"
-                      value={investmentAmount}
-                      onChange={(e) => setInvestmentAmount(Number(e.target.value))}
-                      className="w-full accent-emerald-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
-                    />
-
-                    <div className="flex justify-between text-[11px] text-slate-500 font-mono">
-                      <span>$50</span>
-                      <span>$1,000</span>
-                      <span>$5,000</span>
-                      <span>$10,000</span>
+                    <div className="flex items-center justify-between text-xs text-[#8fa2c6] font-mono">
+                      <span>So‘mdagi ekvivalenti:</span>
+                      <span className="text-white font-bold">~{approxUzsMonthlyProfit} so‘m</span>
                     </div>
-
-                    {/* Return Preview Box */}
-                    <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200">
-                      <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
-                        <span className="block text-[10px] font-bold uppercase text-emerald-800">
-                          Kutilayotgan Oylik Daromad:
-                        </span>
-                        <strong className="text-xl font-black font-mono text-emerald-700">
-                          +${estimatedProfitUsd} / oy
-                        </strong>
-                        <span className="text-[10px] text-slate-600 block mt-0.5">
-                          ~14.8% o‘rtacha sof investor ulushi
-                        </span>
-                      </div>
-
-                      <div className="rounded-xl bg-white border border-slate-200 p-3 shadow-xs">
-                        <span className="block text-[10px] font-bold uppercase text-slate-600">
-                          1 Yillik Prognoz:
-                        </span>
-                        <strong className="text-xl font-black font-mono text-slate-900">
-                          +${estimatedAnnualProfitUsd}
-                        </strong>
-                        <span className="text-[10px] text-slate-500 block mt-0.5">
-                          Asosiy sarmoyadan tashqari sof
-                        </span>
-                      </div>
+                    <div className="flex items-center justify-between text-xs text-[#8fa2c6] font-mono border-t border-emerald-400/20 pt-2">
+                      <span>1 Yillik daromad prognozi:</span>
+                      <span className="text-emerald-300 font-bold">+${estimatedAnnualProfitUsd} USD</span>
                     </div>
                   </div>
 
-                  {/* Action Buttons */}
+                  {/* Trust highlight */}
+                  <p className="text-[11px] text-[#8fa2c6] leading-relaxed">
+                    🛡️ XF Master Fondida 50/50 shaffof foyda taqsimoti qo‘llaniladi. Mablag‘ingiz Alpari MT5 real tizimida monitoring qilinadi va daromadingizni har hafta yechib olishingiz mumkin.
+                  </p>
+
+                  {/* Next Step Button */}
                   <div className="flex items-center justify-between pt-2">
                     <button
                       type="button"
                       onClick={() => setStep(1)}
-                      className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#8fa2c6] hover:text-white transition cursor-pointer"
                     >
                       <ArrowLeft className="h-4 w-4" />
                       <span>Ortga</span>
@@ -469,9 +410,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setStep(3)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 px-6 py-3 text-sm font-black text-white hover:from-emerald-500 hover:to-teal-600 transition shadow-md cursor-pointer"
+                      className="rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 py-3 px-6 text-xs font-bold text-white shadow-lg shadow-cyan-500/25 transition cursor-pointer flex items-center gap-2 font-sans"
                     >
-                      <span>Profilni Saqlash & Yakunlash</span>
+                      <span>To‘lovga O‘tish (2/3)</span>
                       <ArrowRight className="h-4 w-4" />
                     </button>
                   </div>
@@ -480,73 +421,65 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
               {/* ================= STEP 2: TRADER BRANCH ================= */}
               {step === 2 && roleGoal === 'TRADER' && (
-                <div className="space-y-6">
-                  {/* Prop Highlight Banner */}
-                  <div className="rounded-3xl border-2 border-amber-300 bg-amber-50/50 p-6 space-y-4">
-                    <div className="flex items-center gap-3">
-                      <span className="rounded-xl bg-amber-100 border border-amber-300 p-2 text-amber-800">
-                        <Zap className="h-6 w-6" />
-                      </span>
-                      <div>
-                        <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 block">
-                          Xorazm Forex Prop Dasturi
+                <div className="space-y-4">
+                  <div className="space-y-3">
+                    {/* Option 1: 100k Prop Exam */}
+                    <div
+                      onClick={() => setTraderTrack('PROP_10K')}
+                      className={`cursor-pointer rounded-2xl border-2 p-4 transition ${
+                        traderTrack === 'PROP_10K'
+                          ? 'border-amber-400 bg-amber-400/10 shadow-[0_0_20px_rgba(245,158,11,0.2)]'
+                          : 'border-white/10 bg-[#070e1e] hover:border-white/20'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <span className="text-xs font-mono font-bold text-amber-300 uppercase whitespace-nowrap">
+                          ⚡ Saralash Imtihoni
                         </span>
-                        <h4 className="text-xl font-black text-slate-900">
-                          100 000 so‘m to‘lang va $10 000 lik Hisob oling!
-                        </h4>
+                        <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-mono font-bold text-amber-300 whitespace-nowrap shrink-0">
+                          100 000 UZS
+                        </span>
                       </div>
+                      <h5 className="text-sm sm:text-base font-bold text-white font-['Unbounded',sans-serif] whitespace-nowrap truncate">
+                        $10 000 Hisob Imtihoni
+                      </h5>
+                      <p className="text-xs text-[#8fa2c6] mt-1 font-sans leading-relaxed">
+                        100 000 so‘m to‘lab MT5 demo hisob oling. 9% targetni bajaring va $10 000 real kapitalni 80% foyda ulushi bilan boshqaring!
+                      </p>
                     </div>
 
-                    <div className="grid gap-3 sm:grid-cols-3 pt-2">
-                      <div className="rounded-xl bg-white border border-amber-200 p-3 text-center shadow-xs">
-                        <span className="text-[10px] text-slate-500 uppercase font-bold block">Target</span>
-                        <strong className="text-base font-black text-emerald-700">9% ($900)</strong>
+                    {/* Option 2: Signals & Education */}
+                    <div
+                      onClick={() => setTraderTrack('SIGNALS')}
+                      className={`cursor-pointer rounded-2xl border-2 p-4 transition ${
+                        traderTrack === 'SIGNALS'
+                          ? 'border-[#8b7cff] bg-[#8b7cff]/10 shadow-[0_0_20px_rgba(139,124,255,0.2)]'
+                          : 'border-white/10 bg-[#070e1e] hover:border-white/20'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <span className="text-xs font-mono font-bold text-[#8b7cff] uppercase whitespace-nowrap">
+                          📡 Bepul Imkoniyat
+                        </span>
+                        <span className="rounded-full bg-[#8b7cff]/20 px-2 py-0.5 text-[10px] font-mono font-bold text-[#8b7cff] whitespace-nowrap shrink-0">
+                          0 UZS
+                        </span>
                       </div>
-                      <div className="rounded-xl bg-white border border-amber-200 p-3 text-center shadow-xs">
-                        <span className="text-[10px] text-slate-500 uppercase font-bold block">Maksimal Drawdown</span>
-                        <strong className="text-base font-black text-rose-600">4% ($400)</strong>
-                      </div>
-                      <div className="rounded-xl bg-white border border-amber-200 p-3 text-center shadow-xs">
-                        <span className="text-[10px] text-slate-500 uppercase font-bold block">Treyder Ulushi</span>
-                        <strong className="text-base font-black text-amber-800">25% Naqd</strong>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Trader Experience selection */}
-                  <div className="space-y-2">
-                    <label className="text-xs font-black uppercase tracking-wider text-slate-700 block">
-                      Forex bozorlaridagi savdo tajribangiz:
-                    </label>
-                    <div className="grid grid-cols-3 gap-2.5">
-                      {[
-                        { id: 'BEGINNER', label: '1 yilgacha', desc: 'Boshlovchi treyder' },
-                        { id: 'INTERMEDIATE', label: '1 - 3 yil', desc: 'Tajribali intreday' },
-                        { id: 'PRO', label: '3+ yil', desc: 'Professional prop-treyder' },
-                      ].map((exp) => (
-                        <button
-                          key={exp.id}
-                          type="button"
-                          onClick={() => setExperienceLevel(exp.id as any)}
-                          className={`p-3 rounded-xl border text-left transition cursor-pointer ${
-                            experienceLevel === exp.id
-                              ? 'border-amber-500 bg-amber-50 text-slate-900 font-bold'
-                              : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
-                          }`}
-                        >
-                          <span className="block text-xs font-black">{exp.label}</span>
-                          <span className="block text-[10px] text-slate-500 mt-0.5">{exp.desc}</span>
-                        </button>
-                      ))}
+                      <h5 className="text-sm sm:text-base font-bold text-white font-['Unbounded',sans-serif] whitespace-nowrap truncate">
+                        Jonli Signallar & Akademiya
+                      </h5>
+                      <p className="text-xs text-[#8fa2c6] mt-1">
+                        Professional treyderlarning savdo signallari, tahlillari va video darsliklaridan bepul foydalaning.
+                      </p>
                     </div>
                   </div>
 
-                  {/* Action Buttons */}
+                  {/* Next Step Button */}
                   <div className="flex items-center justify-between pt-2">
                     <button
                       type="button"
                       onClick={() => setStep(1)}
-                      className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#8fa2c6] hover:text-white transition cursor-pointer"
                     >
                       <ArrowLeft className="h-4 w-4" />
                       <span>Ortga</span>
@@ -555,76 +488,55 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setStep(3)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-6 py-3 text-sm font-black text-slate-950 hover:from-amber-400 hover:to-amber-500 transition shadow-md cursor-pointer"
+                      className="rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 py-3 px-6 text-xs font-bold text-slate-950 shadow-lg shadow-amber-500/25 transition cursor-pointer flex items-center gap-2 font-sans"
                     >
-                      <span>Imtihon Arizasini Boshlash</span>
+                      <span>Arizaga O‘tish (2/3)</span>
                       <ArrowRight className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
               )}
 
-              {/* ================= STEP 3: CONFIRMATION / REGISTRATION ================= */}
+              {/* ================= STEP 3: REGISTRATION / FAST HANDOVER ================= */}
               {step === 3 && (
                 <div className="space-y-4">
-                  {/* Selected Plan Summary Card */}
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] uppercase font-black text-slate-500">Tanlangan Profil & Kvest Ma'lumotlari:</span>
-                      <button
-                        type="button"
-                        onClick={() => setStep(2)}
-                        className="text-xs text-emerald-700 hover:underline font-bold cursor-pointer"
-                      >
-                        O‘zgartirish
-                      </button>
+                  {/* Summary Bar */}
+                  <div className="rounded-2xl border border-white/10 bg-[#060a16] p-3.5 flex items-center justify-between text-xs font-mono gap-2">
+                    <div className="min-w-0 pr-2">
+                      <span className="text-[#8fa2c6] block text-[10px] uppercase font-bold">TANLANGAN REJA:</span>
+                      <strong className="text-white text-xs sm:text-sm block truncate">
+                        {roleGoal === 'INVESTOR' ? `INVESTOR ($${investmentAmount.toLocaleString()})` : (traderTrack === 'PROP_10K' ? '$10 000 PROP IMTIHON' : 'BEPUL SIGNALLAR')}
+                      </strong>
                     </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1 text-xs">
-                      <div className="bg-white p-2.5 rounded-xl border border-slate-200">
-                        <span className="text-[10px] text-slate-400 block font-bold">ROL:</span>
-                        <strong className="text-slate-900">{roleGoal === 'INVESTOR' ? 'INVESTOR' : 'TREYDER'}</strong>
-                      </div>
-                      <div className="bg-white p-2.5 rounded-xl border border-slate-200">
-                        <span className="text-[10px] text-slate-400 block font-bold">REJALASHTIRILGAN:</span>
-                        <strong className="text-emerald-700 font-mono">
-                          ${roleGoal === 'INVESTOR' ? investmentAmount.toLocaleString() : targetCapital.toLocaleString()}
-                        </strong>
-                      </div>
-                      <div className="bg-white p-2.5 rounded-xl border border-slate-200">
-                        <span className="text-[10px] text-slate-400 block font-bold">STRATEGIYA / RISK:</span>
-                        <strong className="text-slate-900">{roleGoal === 'INVESTOR' ? `${investorStrategy} (${riskTolerance})` : `${experienceLevel}`}</strong>
-                      </div>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setStep(2)}
+                      className="text-[#3fe0ff] hover:underline font-bold cursor-pointer whitespace-nowrap shrink-0 text-xs"
+                    >
+                      O‘zgartirish
+                    </button>
                   </div>
 
                   {error && (
-                    <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 font-semibold flex items-center gap-2">
-                      <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                    <div className="rounded-xl border border-rose-400/30 bg-rose-500/15 p-3 text-xs text-rose-300 font-sans flex items-center gap-2">
+                      <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
                       <span>{error}</span>
                     </div>
                   )}
 
                   {/* BRANCH A: USER IS ALREADY AUTHENTICATED */}
                   {isAuthenticated && user ? (
-                    <div className="space-y-4 pt-2">
-                      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-white font-black text-sm shrink-0">
+                    <div className="space-y-4 pt-1">
+                      <div className="rounded-2xl border border-emerald-400/30 bg-[#0c2420] p-4 flex items-center gap-3">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm shrink-0">
                           {user.full_name?.slice(0, 2).toUpperCase() || 'XF'}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <strong className="block text-sm font-black text-slate-900">{user.full_name}</strong>
-                          <span className="block text-xs font-mono text-slate-600">{user.phone}</span>
+                          <strong className="block text-sm font-bold text-white">{user.full_name}</strong>
+                          <span className="block text-xs font-mono text-[#8fa2c6]">{user.phone}</span>
                         </div>
-                        <span className="text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full">
-                          Hisob tasdiqlangan
-                        </span>
-                      </div>
-
-                      <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-600 flex items-start gap-2">
-                        <FileText className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
-                        <span>
-                          Ushbu so‘rovnoma javoblari backend bazasida saqlanadi va kelgusida siz bilan tuziladigan elektron shartnoma hamda oferta kelishuvlari uchun yuridik asos bo‘lib xizmat qiladi.
+                        <span className="text-xs font-mono font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-400/35 px-2 py-0.5 rounded-full">
+                          Hisob Tasdiqlangan
                         </span>
                       </div>
 
@@ -632,17 +544,21 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                         type="button"
                         onClick={handleSaveAuthOnboarding}
                         disabled={loading}
-                        className="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 py-3.5 text-sm font-black text-white hover:from-emerald-500 hover:to-teal-600 transition shadow-md mt-4 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+                        className="w-full rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 py-3.5 px-6 text-sm font-bold text-white shadow-lg shadow-cyan-500/25 transition cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
                       >
                         <Sparkles className="h-4 w-4" />
-                        <span>{loading ? "Saqlanmoqda..." : "Kvestni Yakunlash & Shartnomaga Kirish (+50 XP) 🚀"}</span>
+                        <span>
+                          {loading
+                            ? "Yuklanmoqda..."
+                            : (roleGoal === 'INVESTOR' ? "💰 Balansni To‘ldirishga O‘tish (Depozit) ➔" : "⚡ 100 000 so‘m Imtihon To‘loviga O‘tish ➔")}
+                        </span>
                       </button>
 
-                      <div className="flex items-center justify-between pt-2">
+                      <div className="flex items-center justify-between pt-1">
                         <button
                           type="button"
                           onClick={() => setStep(2)}
-                          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#8fa2c6] hover:text-white transition cursor-pointer"
                         >
                           <ArrowLeft className="h-4 w-4" />
                           <span>Ortga</span>
@@ -651,51 +567,51 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     </div>
                   ) : (
                     /* BRANCH B: VISITOR REGISTRATION FORM */
-                    <form onSubmit={handleSubmitRegistration} className="space-y-4 pt-1">
+                    <form onSubmit={handleSubmitRegistration} className="space-y-3.5 pt-1">
                       {/* Full Name */}
                       <div className="space-y-1">
-                        <label className="text-xs font-black uppercase text-slate-700">To‘liq Ismingiz</label>
+                        <label className="text-xs font-mono font-bold uppercase text-[#8fa2c6]">Ism-familiyangiz</label>
                         <div className="relative">
-                          <User className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
+                          <User className="absolute left-3.5 top-3.5 h-4 w-4 text-[#5e6f92]" />
                           <input
                             type="text"
                             required
                             placeholder="Masalan: Sardorbek Vaisov"
                             value={fullName}
                             onChange={(e) => setFullName(e.target.value)}
-                            className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none shadow-xs"
+                            className="w-full rounded-xl border border-white/15 bg-[#060a16] py-2.5 pl-10 pr-4 text-sm text-white placeholder-[#5e6f92] focus:border-[#3fe0ff] focus:outline-none"
                           />
                         </div>
                       </div>
 
                       {/* Phone */}
                       <div className="space-y-1">
-                        <label className="text-xs font-black uppercase text-slate-700">Telefon Raqamingiz</label>
+                        <label className="text-xs font-mono font-bold uppercase text-[#8fa2c6]">Telefon Raqamingiz</label>
                         <div className="relative">
-                          <Phone className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
+                          <Phone className="absolute left-3.5 top-3.5 h-4 w-4 text-[#5e6f92]" />
                           <input
                             type="tel"
                             required
                             placeholder="+998 90 123 45 67"
                             value={phone}
                             onChange={(e) => setPhone(formatUzbekPhone(e.target.value))}
-                            className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-4 text-sm font-mono text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none shadow-xs"
+                            className="w-full rounded-xl border border-white/15 bg-[#060a16] py-2.5 pl-10 pr-4 text-sm font-mono text-white placeholder-[#5e6f92] focus:border-[#3fe0ff] focus:outline-none"
                           />
                         </div>
                       </div>
 
                       {/* Password */}
                       <div className="space-y-1">
-                        <label className="text-xs font-black uppercase text-slate-700">Parol Yarating</label>
+                        <label className="text-xs font-mono font-bold uppercase text-[#8fa2c6]">Parol Yarating</label>
                         <div className="relative">
-                          <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
+                          <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-[#5e6f92]" />
                           <input
                             type="password"
                             required
                             placeholder="Kamida 6 ta belgi"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none shadow-xs"
+                            className="w-full rounded-xl border border-white/15 bg-[#060a16] py-2.5 pl-10 pr-4 text-sm text-white placeholder-[#5e6f92] focus:border-[#3fe0ff] focus:outline-none"
                           />
                         </div>
                       </div>
@@ -704,24 +620,32 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       <button
                         type="submit"
                         disabled={loading}
-                        className="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 py-3.5 text-sm font-black text-white hover:from-emerald-500 hover:to-teal-600 transition shadow-md mt-4 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+                        className={`w-full rounded-2xl py-3.5 px-6 text-sm font-bold shadow-lg transition cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 mt-4 ${
+                          roleGoal === 'INVESTOR'
+                            ? 'bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-cyan-500/25'
+                            : 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-amber-500/25'
+                        }`}
                       >
                         <Sparkles className="h-4 w-4" />
-                        <span>{loading ? "Hisob ochilmoqda..." : "Hisob Ochish & Kvestni Saqlash (+50 XP) 🚀"}</span>
+                        <span>
+                          {loading
+                            ? "Hisob ochilmoqda..."
+                            : (roleGoal === 'INVESTOR' ? "💰 Hisobni Ochish va Depozit Qilish ➔" : "⚡ Hisobni Ochish va Imtihonga To‘lash ➔")}
+                        </span>
                       </button>
 
-                      <div className="flex items-center justify-between pt-2">
+                      <div className="flex items-center justify-between pt-1">
                         <button
                           type="button"
                           onClick={() => setStep(2)}
-                          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#8fa2c6] hover:text-white transition cursor-pointer"
                         >
                           <ArrowLeft className="h-4 w-4" />
                           <span>Ortga</span>
                         </button>
 
-                        <span className="text-[11px] text-slate-500">
-                          Hisob ochish orqali barcha qoidalarga rozilik bildirasiz.
+                        <span className="text-[10px] text-[#5e6f92] font-mono">
+                          Hisob ochish orqali barcha ofertaga rozilik bildirasiz.
                         </span>
                       </div>
                     </form>

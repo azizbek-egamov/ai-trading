@@ -14,13 +14,13 @@ export const isLocalEnvironment = (): boolean => {
 };
 
 export const API_BASE_URL = isLocalEnvironment()
-  ? 'http://127.0.0.1:8000'
+  ? (import.meta.env.VITE_BACKEND_URL || 'http://127.0.0.1:8005')
   : (import.meta.env.VITE_API_BASE_URL || 'https://api.ai-trading.ardentsoft.uz');
 
 export const getWsUrl = (token?: string | null): string => {
   const isLocal = isLocalEnvironment();
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const host = isLocal ? '127.0.0.1:8000' : 'api.ai-trading.ardentsoft.uz';
+  const host = isLocal ? (import.meta.env.VITE_BACKEND_HOST || '127.0.0.1:8005') : 'api.ai-trading.ardentsoft.uz';
   const tokenParam = token ? `?token=${token}` : '';
   return `${protocol}//${host}/ws/trading/${tokenParam}`;
 };
