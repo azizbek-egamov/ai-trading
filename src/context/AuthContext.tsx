@@ -86,6 +86,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const refCode = localStorage.getItem('xf_ref') || undefined;
       const res = await api.post('/users/auth/telegram/', {
+        telegram_data: telegramData,
         ...telegramData,
         ref_code: refCode,
       });
