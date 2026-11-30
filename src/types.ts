@@ -51,6 +51,7 @@ export interface User {
   total_profit_earned_usd: string;
   referral_earnings_usd: string;
   invited_users_count?: number;
+  invited_users?: Array<{ id: number; full_name: string; phone_masked: string; date: string; xp: number }>;
   is_onboarded?: boolean;
   onboarding_goal?: string;
   investment_plan_usd?: string | number;

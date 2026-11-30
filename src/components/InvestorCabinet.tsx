@@ -764,6 +764,37 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
                     </span>
                   </div>
                 </div>
+
+                {/* Invited Friends List */}
+                {user?.invited_users && user.invited_users.length > 0 ? (
+                  <div className="rounded-2xl border border-white/10 bg-[#12141c] p-4 sm:p-5">
+                    <h4 className="text-xs font-mono font-bold uppercase text-[#9ca3af] mb-3">
+                      Taklif qilingan do'stlar ({user.invited_users.length}):
+                    </h4>
+                    <div className="space-y-2">
+                      {user.invited_users.map((inv) => (
+                        <div key={inv.id} className="flex items-center justify-between p-3 rounded-xl bg-[#090b10] border border-white/5">
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-full bg-[#ff2a44]/15 border border-[#ff2a44]/35 flex items-center justify-center text-[#ff2a44] font-bold text-xs">
+                              {inv.full_name?.charAt(0) || 'U'}
+                            </div>
+                            <div>
+                              <span className="text-xs font-bold text-white block">{inv.full_name}</span>
+                              <span className="text-[10px] text-[#9ca3af] font-mono">{inv.phone_masked}</span>
+                            </div>
+                          </div>
+                          <span className="text-[10px] text-[#9ca3af] font-mono">{inv.date}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-dashed border-white/10 bg-[#12141c]/50 p-6 text-center">
+                    <p className="text-xs text-[#9ca3af] font-sans">
+                      Hozircha taklif qilingan do'stlar yo'q. Taklif havolangizni ulashing va har bir do'stingiz daromadidan 5% ulush oling!
+                    </p>
+                  </div>
+                )}
               </div>
             )}
 
