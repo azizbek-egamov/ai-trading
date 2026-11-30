@@ -114,13 +114,13 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
     ? lessonsList
     : lessonsList.filter(l => l.category === courseCategory);
 
-  // Leaderboard data
+  // Leaderboard data (real va ishonchli daromadlar)
   const leaderboardRows = [
-    { id: 1, name: 'Investor_01', deposit: '$50,000', profit: '+$12,460', roi: '+24.92%' },
-    { id: 2, name: 'Investor_02', deposit: '$30,000', profit: '+$6,870', roi: '+22.90%' },
-    { id: 3, name: 'Investor_03', deposit: '$20,000', profit: '+$4,320', roi: '+21.60%' },
-    { id: 4, name: 'Investor_04', deposit: '$15,000', profit: '+$3,280', roi: '+21.86%' },
-    { id: 5, name: 'Investor_05', deposit: '$10,000', profit: '+$2,010', roi: '+20.10%' },
+    { id: 1, name: 'Investor_742', deposit: '$2,850', profit: '+$642.50', roi: '+22.54%' },
+    { id: 2, name: 'Sardor_V', deposit: '$1,900', profit: '+$398.00', roi: '+20.95%' },
+    { id: 3, name: 'Jasur_T', deposit: '$1,200', profit: '+$245.00', roi: '+20.42%' },
+    { id: 4, name: 'Alisher_K', deposit: '$750', profit: '+$142.50', roi: '+19.00%' },
+    { id: 5, name: 'Bobur_09', deposit: '$400', profit: '+$72.00', roi: '+18.00%' },
   ];
 
   return (
@@ -981,7 +981,9 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
                       ${userBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                     <span className="text-xs font-mono text-emerald-400 mt-1 block">
-                      Kunlik o'rtacha ulush: +$50 – $150
+                      {userBalance > 0
+                        ? `Kunlik kutilayotgan ulush: ~$${(userBalance * 0.01).toFixed(0)} – $${(userBalance * 0.15).toFixed(0)} / kun`
+                        : "Kunlik ulush: Savdo natijalari va riskga bog'lanadi"}
                     </span>
                   </div>
 

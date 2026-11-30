@@ -13,6 +13,8 @@ interface PropExamModalProps {
 
 export const PropExamModal: React.FC<PropExamModalProps> = ({ isOpen, onClose, onSuccess }) => {
   const [card, setCard] = useState<P2PCardSetting | null>(null);
+  const [methods, setMethods] = useState<P2PCardSetting[]>([]);
+  const [selectedMethodId, setSelectedMethodId] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
@@ -26,7 +28,14 @@ export const PropExamModal: React.FC<PropExamModalProps> = ({ isOpen, onClose, o
   useEffect(() => {
     if (isOpen) {
       api.get('/billing/card-details/')
-        .then((res) => setCard(res.data))
+        .then((res) => {
+          setCard(res.data);
+          const methodList: P2PCardSetting[] = res.data.methods && res.data.methods.length > 0 ? res.data.methods : [res.data];
+          setMethods(methodList);
+          if (methodList.length > 0) {
+            setSelectedMethodId(methodList[0].id);
+          }
+        })
         .catch((err) => console.error("Card fetch error:", err));
     }
   }, [isOpen]);
@@ -39,9 +48,13 @@ export const PropExamModal: React.FC<PropExamModalProps> = ({ isOpen, onClose, o
 
   if (!isRendered) return null;
 
+  const selectedMethod: P2PCardSetting | null = methods.find((m) => m.id === selectedMethodId) || card || (methods.length > 0 ? methods[0] : null);
+  const isUsdt = selectedMethod?.payment_type === 'USDT' || selectedMethod?.bank_name?.toLowerCase().includes('usdt');
+
   const handleCopyCard = () => {
-    if (card?.card_number) {
-      navigator.clipboard.writeText(card.card_number);
+    const num = selectedMethod?.card_number || card?.card_number;
+    if (num) {
+      navigator.clipboard.writeText(num);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
@@ -58,7 +71,10 @@ export const PropExamModal: React.FC<PropExamModalProps> = ({ isOpen, onClose, o
     setError(null);
 
     const formData = new FormData();
-    formData.append('card_info_used', `${card?.bank_name} - ${card?.card_number}`);
+    formData.append(
+      'card_info_used',
+      `${selectedMethod?.bank_name || selectedMethod?.payment_type || 'Karta'} - ${selectedMethod?.card_number} (${selectedMethod?.card_holder})`
+    );
     formData.append('receipt_image', file);
 
     try {
@@ -96,12 +112,21 @@ export const PropExamModal: React.FC<PropExamModalProps> = ({ isOpen, onClose, o
             <Zap className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
           <div className="min-w-0 pr-2">
-            <h3 className="text-lg sm:text-xl font-bold text-white font-['Unbounded',sans-serif] truncate">
-              Signallar & Ta'lim Obunasi
+            <h3 className="text-lg sm:text-xl font-bold text-white font-['Unbounded',sans-serif] truncate flex items-center gap-1.5">
+              <span>VIP Obuna (Signallar & Darsliklar)</span>
+              <span>👑</span>
             </h3>
-            <span className="text-xs text-[#ff596f] font-mono font-bold block truncate">
-              To‘lov: 100 000 UZS / 10 kun
-            </span>
+            <div className="flex items-center gap-2 mt-0.5">
+              <span className="text-xs text-emerald-400 font-mono font-bold">
+                100 000 UZS / 10 kun
+              </span>
+              <span className="text-xs text-rose-500 font-mono line-through font-bold">
+                900 000 UZS
+              </span>
+              <span className="text-[10px] text-amber-300 font-bold bg-amber-500/15 border border-amber-500/30 px-1.5 rounded">
+                -89% Chegirma
+              </span>
+            </div>
           </div>
         </div>
 
@@ -124,20 +149,57 @@ export const PropExamModal: React.FC<PropExamModalProps> = ({ isOpen, onClose, o
           </div>
         </div>
 
+        {/* Payment Methods Selector Tabs */}
+        {methods.length > 0 && (
+          <div className="mb-4">
+            <label className="block text-xs font-mono font-bold uppercase text-[#9ca3af] mb-2">
+              To‘lov Tizimini Tanlang:
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {methods.map((m) => {
+                const isSelected = (selectedMethod?.id === m.id) || (!selectedMethodId && m.id === methods[0]?.id);
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setSelectedMethodId(m.id)}
+                    className={`p-2.5 rounded-xl border text-xs font-mono font-bold transition cursor-pointer flex flex-col items-center justify-center text-center gap-1 ${
+                      isSelected
+                        ? 'border-[#ff2a44] bg-[#ff2a44]/20 text-white shadow-md shadow-[#ff2a44]/20 ring-1 ring-[#ff2a44]/40'
+                        : 'border-white/10 bg-[#0d0f15] text-[#9ca3af] hover:border-white/20 hover:text-white'
+                    }`}
+                  >
+                    <span className="text-sm">
+                      {m.payment_type === 'USDT' ? '💎' : m.payment_type === 'PAYNET' ? '📱' : '💳'}
+                    </span>
+                    <span className="truncate w-full text-[11px] leading-tight font-sans">
+                      {m.bank_name || m.payment_type}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Card info */}
         <div className="rounded-2xl border border-[rgba(255,42,68,0.2)] bg-[#0d0f15] p-4 space-y-3 mb-5 shadow-inner">
           <div className="flex items-center justify-between gap-2 text-xs text-[#9ca3af] font-mono font-bold uppercase">
-            <span className="truncate">To‘lov Qabul Qiluvchi Karta</span>
-            <span className="text-[#ff596f] font-mono font-bold whitespace-nowrap shrink-0">100 000 UZS</span>
+            <span className="truncate">
+              {isUsdt ? "USDT (TRC-20) Hamyon Manzili" : "To‘lov Qabul Qiluvchi Karta"}
+            </span>
+            <span className="text-[#ff596f] font-mono font-bold whitespace-nowrap shrink-0">
+              {isUsdt ? "~8 USDT" : "100 000 UZS"}
+            </span>
           </div>
 
           <div className="flex items-center justify-between bg-black/40 rounded-xl p-3.5 border border-white/10 gap-3">
-            <div className="min-w-0">
-              <span className="block font-mono text-sm sm:text-base font-bold text-white tracking-wider truncate">
-                {card?.card_number || "8600 5704 1234 5678"}
+            <div className="min-w-0 flex-1">
+              <span className="block font-mono text-xs sm:text-sm font-bold text-white tracking-wider break-all select-all">
+                {selectedMethod?.card_number || card?.card_number || "5614683516220100"}
               </span>
-              <span className="block text-xs font-sans text-[#9ca3af] mt-0.5 truncate">
-                {card?.card_holder || "SARDORBEK VAISOV"} ({card?.bank_name || "Uzcard"})
+              <span className="block text-xs font-sans text-[#9ca3af] mt-1 truncate">
+                {selectedMethod?.card_holder || card?.card_holder || "Vaisova M"} ({selectedMethod?.bank_name || card?.bank_name || "UZCARD / HUMO"})
               </span>
             </div>
             <button

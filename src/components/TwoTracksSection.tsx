@@ -49,13 +49,15 @@ export const TwoTracksSection: React.FC<TwoTracksSectionProps> = ({
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ff2a44]/15 text-[#ff2a44] border border-[#ff2a44]/30">
                   <CandlestickChart className="h-6 w-6" />
                 </div>
-                <span className="rounded-full bg-[#ff2a44]/15 border border-[#ff2a44]/35 px-3 py-1 text-xs font-mono font-bold text-[#ff596f]">
-                  Signallar & Ta'lim
+                <span className="rounded-full bg-gradient-to-r from-amber-500/20 to-[#ff2a44]/20 border border-amber-400/40 px-3 py-1 text-xs font-mono font-bold text-amber-300 flex items-center gap-1 shadow-sm">
+                  <span>👑</span>
+                  <span>VIP Obuna</span>
                 </span>
               </div>
 
-              <h3 className="text-2xl sm:text-3xl font-black font-['Unbounded',sans-serif] text-white">
-                Treyderman
+              <h3 className="text-2xl sm:text-3xl font-black font-['Unbounded',sans-serif] text-white flex items-center gap-2">
+                <span>Treyderman</span>
+                <span className="text-xl">👑</span>
               </h3>
               <p className="text-xs sm:text-sm text-[#9ca3af] mt-1.5 font-sans">
                 AI signallarida foydalanmoqchiman / sohani 0 dan o‘rganmoqchiman
@@ -84,27 +86,30 @@ export const TwoTracksSection: React.FC<TwoTracksSectionProps> = ({
 
             {/* Price & Action Button */}
             <div className="pt-4 border-t border-white/10">
-              <div className="flex items-baseline justify-between mb-4">
-                <div>
+              <div className="mb-4">
+                <div className="flex items-baseline gap-2.5">
                   <span className="text-2xl sm:text-3xl font-black font-['Unbounded',sans-serif] text-white">
                     100 000 UZS
                   </span>
-                  <span className="block text-[11px] text-[#9ca3af] font-mono mt-0.5">
-                    Premium kirish (har 10 kunga)
+                  <span className="text-base sm:text-lg font-mono line-through text-rose-500 font-bold decoration-rose-500 decoration-2">
+                    900 000 UZS
                   </span>
                 </div>
-                <span className="rounded-xl bg-white/5 border border-white/10 px-2.5 py-1 text-[11px] font-mono text-[#9ca3af]">
-                  Darsliklar birga
+                <span className="block text-xs font-semibold text-emerald-400 font-sans mt-1">
+                  🔥 Sinab ko‘rishingiz uchun maxsus chegirma!
+                </span>
+                <span className="block text-[11px] text-[#9ca3af] font-mono mt-0.5">
+                  VIP kirish (har 10 kunga to'liq dostup)
                 </span>
               </div>
 
               <button
                 type="button"
                 onClick={onSelectTrader}
-                className="w-full rounded-2xl bg-[#141722] hover:bg-[#1c2130] border border-[rgba(255,42,68,0.4)] hover:border-[#ff2a44] py-3.5 px-5 text-sm font-bold text-white shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2 group-hover:bg-[#ff2a44]/15"
+                className="w-full rounded-2xl bg-gradient-to-r from-[#ff2a44] to-[#b3001f] hover:from-[#ff4158] hover:to-[#ff2a44] py-3.5 px-5 text-sm font-bold text-white shadow-[0_0_25px_rgba(255,42,68,0.35)] transition-all cursor-pointer flex items-center justify-center gap-2 group-hover:scale-[1.01]"
               >
-                <span>Kirishni ochish</span>
-                <ArrowRight className="h-4 w-4 text-[#ff2a44] group-hover:translate-x-1 transition-transform" />
+                <span>VIP 👑 Kirishni ochish</span>
+                <ArrowRight className="h-4 w-4 text-white group-hover:translate-x-1 transition-transform" />
               </button>
             </div>
           </div>
@@ -148,7 +153,7 @@ export const TwoTracksSection: React.FC<TwoTracksSectionProps> = ({
                 </div>
                 <div className="flex items-start gap-2.5 text-[#e5e7eb]">
                   <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <span>O'rtacha kunlik daromad: <strong className="text-emerald-400">$50 – $150</strong></span>
+                  <span>Kutilayotgan kunlik ulush: <strong className="text-emerald-400">1% – 50% gacha (riskga bog‘liq)</strong></span>
                 </div>
                 <div className="flex items-start gap-2.5 text-[#e5e7eb]">
                   <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
@@ -169,12 +174,9 @@ export const TwoTracksSection: React.FC<TwoTracksSectionProps> = ({
                     Sarmoya
                   </span>
                   <span className="block text-[11px] text-[#9ca3af] font-mono mt-0.5">
-                    Minimal $50 dan boshlab
+                    Minimal 100 000 UZS dan boshlab
                   </span>
                 </div>
-                <span className="rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 text-[11px] font-mono text-emerald-300">
-                  Kartaga o'tkazish
-                </span>
               </div>
 
               <button

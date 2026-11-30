@@ -30,24 +30,26 @@ export const Footer: React.FC<FooterProps> = ({ onOpenOferta }) => {
               Forex savdolarini sun'iy intellekt bilan soddalashtiring va avtomatlashtiring. Kunlik signallar, video darsliklar va shaffof kapital boshqaruvi.
             </p>
 
-            <div className="flex items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <a
-                href="https://t.me/xorazmforex"
+                href="https://t.me/xorazmforexadminAI_bot"
                 target="_blank"
                 rel="noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(255,42,68,0.3)] bg-[#0d0f15] text-[#ff596f] hover:text-white hover:border-[#ff2a44] transition shadow-sm"
-                title="Telegram"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cyan-500/30 bg-cyan-950/20 text-cyan-300 hover:text-white hover:border-cyan-400 transition text-xs font-mono font-bold shadow-sm"
+                title="AI Bot"
               >
-                <Send className="h-4 w-4" />
+                <Send className="h-3.5 w-3.5" />
+                <span>AI Bot (@xorazmforexadminAI_bot)</span>
               </a>
               <a
                 href="https://t.me/xfprop"
                 target="_blank"
                 rel="noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(255,42,68,0.3)] bg-[#0d0f15] text-[#ff596f] hover:text-white hover:border-[#ff2a44] transition shadow-sm"
-                title="Menedjer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-950/20 text-emerald-300 hover:text-white hover:border-emerald-400 transition text-xs font-mono font-bold shadow-sm"
+                title="Jonli Admin"
               >
-                <Globe className="h-4 w-4" />
+                <Globe className="h-3.5 w-3.5" />
+                <span>Jonli Admin (@xfprop)</span>
               </a>
             </div>
           </div>

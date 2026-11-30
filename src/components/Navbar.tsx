@@ -21,7 +21,10 @@ import {
   FileText,
   Menu,
   X,
-  ArrowRight
+  ArrowRight,
+  Bot,
+  Send,
+  Globe
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -701,6 +704,34 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <FileText className="h-4 w-4" />
                 <span>Oferta</span>
               </button>
+
+              <div className="pt-2 border-t border-white/10 space-y-1.5">
+                <a
+                  href="https://t.me/xorazmforexadminAI_bot"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full text-left p-3 rounded-xl text-xs font-bold text-cyan-300 bg-cyan-950/20 border border-cyan-500/30 flex items-center justify-between transition"
+                >
+                  <span className="flex items-center gap-2">
+                    <Bot className="h-4 w-4 text-cyan-400" />
+                    <span>AI bilan Gaplashish</span>
+                  </span>
+                  <Send className="h-3.5 w-3.5 text-cyan-400" />
+                </a>
+
+                <a
+                  href="https://t.me/xfprop"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full text-left p-3 rounded-xl text-xs font-bold text-emerald-300 bg-emerald-950/20 border border-emerald-500/30 flex items-center justify-between transition"
+                >
+                  <span className="flex items-center gap-2">
+                    <Globe className="h-4 w-4 text-emerald-400" />
+                    <span>Jonli Admin (@xfprop)</span>
+                  </span>
+                  <Send className="h-3.5 w-3.5 text-emerald-400" />
+                </a>
+              </div>
             </div>
 
             {isAuthenticated ? (

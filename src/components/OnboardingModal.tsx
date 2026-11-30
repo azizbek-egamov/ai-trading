@@ -47,7 +47,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [roleGoal, setRoleGoal] = useState<'INVESTOR' | 'TRADER'>('INVESTOR');
 
   // Investor branch state
-  const [investmentAmount, setInvestmentAmount] = useState<number>(100);
+  const [investmentAmountUzs, setInvestmentAmountUzs] = useState<number>(1000000);
+  const [riskLevel, setRiskLevel] = useState<'LOW' | 'MEDIUM' | 'HIGH'>('MEDIUM');
 
   // Form registration state (for unauthenticated visitors)
   const [fullName, setFullName] = useState('');
@@ -81,7 +82,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
   const isMandatory = isAuthenticated && user && !user.is_onboarded;
 
-  const approxUzsAmount = Math.round(investmentAmount * 12800).toLocaleString();
+  const approxUsdAmount = Math.max(8, Math.round(investmentAmountUzs / 12800));
+  const minDailyUzs = Math.round(investmentAmountUzs * 0.01);
+  const maxDailyUzs = Math.round(
+    investmentAmountUzs * (riskLevel === 'LOW' ? 0.10 : riskLevel === 'MEDIUM' ? 0.25 : 0.50)
+  );
 
   const handleNextFromGoal = (goal: 'INVESTOR' | 'TRADER') => {
     setRoleGoal(goal);
@@ -95,16 +100,18 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       const answers = {
         role_goal: roleGoal,
         strategy: roleGoal === 'INVESTOR' ? 'MASTER' : 'TRADER_SIGNALS',
-        planned_amount_usd: roleGoal === 'INVESTOR' ? investmentAmount : 100,
+        planned_amount_uzs: roleGoal === 'INVESTOR' ? investmentAmountUzs : 100000,
+        planned_amount_usd: roleGoal === 'INVESTOR' ? approxUsdAmount : 8,
+        risk_level: riskLevel,
         completed_at_ip: window.location.hostname,
         user_agent: navigator.userAgent,
       };
 
       const res = await saveOnboarding({
         goal: roleGoal,
-        investment_plan_usd: roleGoal === 'INVESTOR' ? investmentAmount : 100,
+        investment_plan_usd: roleGoal === 'INVESTOR' ? approxUsdAmount : 8,
         investment_strategy: roleGoal === 'INVESTOR' ? 'MASTER' : 'TRADER_SIGNALS',
-        risk_tolerance: 'BALANCED',
+        risk_tolerance: riskLevel === 'LOW' ? 'CONSERVATIVE' : riskLevel === 'HIGH' ? 'AGGRESSIVE' : 'BALANCED',
         experience_level: roleGoal === 'TRADER' ? 'INTERMEDIATE' : 'INVESTOR',
         answers,
       });
@@ -118,7 +125,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       setTimeout(() => {
         triggerClose();
         if (roleGoal === 'INVESTOR' && onFinishInvestor) {
-          onFinishInvestor(investmentAmount, 'MASTER');
+          onFinishInvestor(approxUsdAmount, 'MASTER');
         } else if (onFinishTrader) {
           onFinishTrader();
         }
@@ -144,16 +151,18 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       const answers = {
         role_goal: roleGoal,
         strategy: roleGoal === 'INVESTOR' ? 'MASTER' : 'TRADER_SIGNALS',
-        planned_amount_usd: roleGoal === 'INVESTOR' ? investmentAmount : 100,
+        planned_amount_uzs: roleGoal === 'INVESTOR' ? investmentAmountUzs : 100000,
+        planned_amount_usd: roleGoal === 'INVESTOR' ? approxUsdAmount : 8,
+        risk_level: riskLevel,
         completed_at_ip: window.location.hostname,
         user_agent: navigator.userAgent,
       };
 
       await saveOnboarding({
         goal: roleGoal,
-        investment_plan_usd: roleGoal === 'INVESTOR' ? investmentAmount : 100,
+        investment_plan_usd: roleGoal === 'INVESTOR' ? approxUsdAmount : 8,
         investment_strategy: roleGoal === 'INVESTOR' ? 'MASTER' : 'TRADER_SIGNALS',
-        risk_tolerance: 'BALANCED',
+        risk_tolerance: riskLevel === 'LOW' ? 'CONSERVATIVE' : riskLevel === 'HIGH' ? 'AGGRESSIVE' : 'BALANCED',
         experience_level: roleGoal === 'TRADER' ? 'INTERMEDIATE' : 'INVESTOR',
         answers,
       });
@@ -162,7 +171,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       setTimeout(() => {
         triggerClose();
         if (roleGoal === 'INVESTOR' && onFinishInvestor) {
-          onFinishInvestor(investmentAmount, 'MASTER');
+          onFinishInvestor(approxUsdAmount, 'MASTER');
         } else if (onFinishTrader) {
           onFinishTrader();
         }
@@ -206,16 +215,18 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       const answers = {
         role_goal: roleGoal,
         strategy: roleGoal === 'INVESTOR' ? 'MASTER' : 'TRADER_SIGNALS',
-        planned_amount_usd: roleGoal === 'INVESTOR' ? investmentAmount : 100,
+        planned_amount_uzs: roleGoal === 'INVESTOR' ? investmentAmountUzs : 100000,
+        planned_amount_usd: roleGoal === 'INVESTOR' ? approxUsdAmount : 8,
+        risk_level: riskLevel,
         completed_at_ip: window.location.hostname,
         user_agent: navigator.userAgent,
       };
 
       await saveOnboarding({
         goal: roleGoal,
-        investment_plan_usd: roleGoal === 'INVESTOR' ? investmentAmount : 100,
+        investment_plan_usd: roleGoal === 'INVESTOR' ? approxUsdAmount : 8,
         investment_strategy: roleGoal === 'INVESTOR' ? 'MASTER' : 'TRADER_SIGNALS',
-        risk_tolerance: 'BALANCED',
+        risk_tolerance: riskLevel === 'LOW' ? 'CONSERVATIVE' : riskLevel === 'HIGH' ? 'AGGRESSIVE' : 'BALANCED',
         experience_level: roleGoal === 'TRADER' ? 'INTERMEDIATE' : 'INVESTOR',
         answers,
       });
@@ -224,7 +235,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       setTimeout(() => {
         triggerClose();
         if (roleGoal === 'INVESTOR' && onFinishInvestor) {
-          onFinishInvestor(investmentAmount, 'MASTER');
+          onFinishInvestor(approxUsdAmount, 'MASTER');
         } else if (onFinishTrader) {
           onFinishTrader();
         }
@@ -344,12 +355,14 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="whitespace-nowrap shrink-0 rounded-full bg-[#ff2a44]/20 border border-[#ff2a44]/40 px-2.5 py-0.5 text-[9px] font-mono font-bold uppercase text-[#ff596f]">
-                              100 000 UZS
+                            <span className="whitespace-nowrap shrink-0 rounded-full bg-gradient-to-r from-amber-500/20 to-[#ff2a44]/20 border border-amber-400/40 px-2.5 py-0.5 text-[9px] font-mono font-bold uppercase text-amber-300 flex items-center gap-1">
+                              <span>👑 VIP 100 000 UZS</span>
+                              <span className="line-through text-rose-400 opacity-75 font-mono ml-0.5">900k</span>
                             </span>
                           </div>
-                          <h5 className="text-sm sm:text-base font-bold text-white font-['Unbounded',sans-serif] group-hover:text-[#ff596f] transition whitespace-nowrap">
-                            Men Treyderman
+                          <h5 className="text-sm sm:text-base font-bold text-white font-['Unbounded',sans-serif] group-hover:text-amber-300 transition whitespace-nowrap flex items-center gap-1.5">
+                            <span>Men Treyderman</span>
+                            <span className="text-xs">👑</span>
                           </h5>
                           <p className="text-xs text-[#9ca3af] mt-1 font-sans leading-relaxed">
                             AI signallarida foydalanmoqchiman / sohani 0 dan o‘rganmoqchiman
@@ -367,56 +380,97 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 <div className="space-y-4">
                   <div>
                     <label className="text-xs font-mono font-bold uppercase tracking-wider text-[#9ca3af] block mb-2">
-                      Qancha sarmoya kiritmoqchisiz?
+                      Qancha sarmoya kiritmoqchisiz? (UZS)
                     </label>
 
-                    {/* Quick Preset Chips */}
+                    {/* Quick Preset Chips in UZS */}
                     <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-3">
-                      {[10, 50, 100, 250, 500, 1000].map((amt) => (
+                      {[
+                        { amt: 100000, label: "100 ming" },
+                        { amt: 500000, label: "500 ming" },
+                        { amt: 1000000, label: "1 mln" },
+                        { amt: 3000000, label: "3 mln" },
+                        { amt: 5000000, label: "5 mln" },
+                        { amt: 10000000, label: "10 mln" },
+                      ].map(({ amt, label }) => (
                         <button
                           key={amt}
                           type="button"
-                          onClick={() => setInvestmentAmount(amt)}
+                          onClick={() => setInvestmentAmountUzs(amt)}
                           className={`py-2 px-2 rounded-xl text-xs font-mono font-bold transition cursor-pointer border ${
-                            investmentAmount === amt
-                              ? 'border-[#ff2a44] bg-[#ff2a44]/20 text-[#ff596f] shadow-sm'
+                            investmentAmountUzs === amt
+                              ? 'border-[#ff2a44] bg-[#ff2a44]/20 text-[#ff596f] shadow-sm shadow-[#ff2a44]/20'
                               : 'border-white/10 bg-[#0d0f15] text-[#9ca3af] hover:border-white/20 hover:text-white'
                           }`}
                         >
-                          ${amt}
+                          {label}
                         </button>
                       ))}
                     </div>
 
-                    {/* Custom Input */}
+                    {/* Custom Input in UZS */}
                     <div className="relative">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lg font-bold font-mono text-[#ff2a44]">
-                        $
-                      </span>
                       <input
                         type="number"
-                        min="8"
-                        step="10"
-                        value={investmentAmount}
-                        onChange={(e) => setInvestmentAmount(Math.max(8, Number(e.target.value) || 0))}
-                        className="w-full rounded-2xl border border-white/15 bg-[#0d0f15] py-3.5 pl-9 pr-4 text-base font-bold text-white font-mono focus:border-[#ff2a44] focus:outline-none focus:ring-1 focus:ring-[#ff2a44]"
-                        placeholder="Masalan: 100"
+                        min="100000"
+                        step="50000"
+                        value={investmentAmountUzs}
+                        onChange={(e) => setInvestmentAmountUzs(Math.max(0, Number(e.target.value) || 0))}
+                        className="w-full rounded-2xl border border-white/15 bg-[#0d0f15] py-3.5 pl-4 pr-16 text-base font-bold text-white font-mono focus:border-[#ff2a44] focus:outline-none focus:ring-1 focus:ring-[#ff2a44]"
+                        placeholder="1 000 000"
                       />
+                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-mono font-bold text-[#ff2a44]">
+                        UZS
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* RISK SELECTION */}
+                  <div>
+                    <label className="text-xs font-mono font-bold uppercase tracking-wider text-[#9ca3af] block mb-2">
+                      Risk darajasini tanlang:
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { key: 'LOW', label: 'Past risk', icon: '🛡️', color: 'border-emerald-500/50 text-emerald-400 bg-emerald-500/15' },
+                        { key: 'MEDIUM', label: "O'rta risk", icon: '⚖️', color: 'border-amber-500/50 text-amber-400 bg-amber-500/15' },
+                        { key: 'HIGH', label: 'Yuqori risk', icon: '⚡', color: 'border-[#ff2a44] text-[#ff596f] bg-[#ff2a44]/20' },
+                      ].map((r) => {
+                        const active = riskLevel === r.key;
+                        return (
+                          <button
+                            key={r.key}
+                            type="button"
+                            onClick={() => setRiskLevel(r.key as any)}
+                            className={`p-3 rounded-2xl border-2 text-center transition cursor-pointer flex flex-col items-center justify-center gap-1 ${
+                              active
+                                ? `${r.color} shadow-lg ring-1 ring-white/20`
+                                : 'border-white/10 bg-[#0d0f15] text-[#9ca3af] hover:border-white/20 hover:text-white'
+                            }`}
+                          >
+                            <span className="text-base">{r.icon}</span>
+                            <span className="text-xs font-bold font-sans">{r.label}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 
                   {/* Summary Box */}
-                  <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-2">
+                  <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-2.5">
                     <div className="flex items-center justify-between text-xs text-[#9ca3af]">
-                      <span>So‘mdagi qiymati:</span>
-                      <span className="text-white font-bold font-mono">~{approxUzsAmount} so‘m</span>
+                      <span>AQSH Dollari ekvivalenti:</span>
+                      <span className="text-white font-bold font-mono">~${approxUsdAmount} USD</span>
                     </div>
-                    <div className="flex items-center justify-between text-xs text-[#9ca3af]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-[#9ca3af] gap-1">
                       <span>Kutilayotgan kunlik ulush:</span>
                       <strong className="text-sm font-bold font-mono text-emerald-400">
-                        +$50 – $150 / kun
+                        {minDailyUzs.toLocaleString('uz-UZ')} UZS dan {maxDailyUzs.toLocaleString('uz-UZ')} UZS gacha
                       </strong>
                     </div>
+                    <p className="text-[11px] leading-relaxed text-[#9ca3af] border-t border-emerald-500/20 pt-2 font-sans">
+                      Savdo natijalari va riskga bog’lanadi (saytdagi RISK REWARD ofertasi bilan to’liq tanishing)
+                    </p>
                     <div className="flex items-center justify-between text-xs text-[#9ca3af] border-t border-emerald-500/20 pt-2">
                       <span>Pul yechish:</span>
                       <span className="text-white font-bold">Har juma kuni kartangizga</span>
@@ -454,17 +508,24 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 <div className="space-y-4">
                   <div className="rounded-2xl border-2 border-[#ff2a44] bg-[#141722] p-5 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono font-bold text-[#ff596f] uppercase">
-                        Premium Kirish
+                      <span className="text-xs font-mono font-bold text-amber-300 uppercase flex items-center gap-1">
+                        <span>👑 VIP Maxsus Chegirma</span>
                       </span>
-                      <span className="rounded-full bg-[#ff2a44]/20 border border-[#ff2a44]/30 px-3 py-1 text-xs font-mono font-bold text-white">
-                        100 000 UZS / 10 kun
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-mono line-through text-rose-500 font-bold">900 000</span>
+                        <span className="rounded-full bg-[#ff2a44]/20 border border-[#ff2a44]/30 px-3 py-1 text-xs font-mono font-bold text-white">
+                          100 000 UZS / 10 kun
+                        </span>
+                      </div>
                     </div>
 
-                    <h5 className="text-base font-bold text-white font-['Unbounded',sans-serif]">
-                      Signallar & Video Darsliklar
+                    <h5 className="text-base font-bold text-white font-['Unbounded',sans-serif] flex items-center gap-2">
+                      <span>VIP Signallar & Video Darsliklar</span>
+                      <span>👑</span>
                     </h5>
+                    <p className="text-xs text-emerald-400 font-sans">
+                      Platformani sinab ko‘rishingiz uchun VIP narxi 900 000 UZS o‘rniga maxsus 100 000 UZS!
+                    </p>
 
                     <ul className="space-y-2 text-xs text-[#d1d5db]">
                       <li className="flex items-center gap-2">

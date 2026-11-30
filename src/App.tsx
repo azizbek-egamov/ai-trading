@@ -35,6 +35,7 @@ import { WithdrawModal } from './components/WithdrawModal';
 import { PropExamModal } from './components/PropExamModal';
 import { AllocateModal } from './components/AllocateModal';
 import { PhonePromptModal } from './components/PhonePromptModal';
+import { FloatingSupportWidget } from './components/FloatingSupportWidget';
 import { OfertaPage } from './pages/OfertaPage';
 
 import { CheckCircle2, AlertTriangle, X, Loader2, Lock, DollarSign, Zap, Coins } from 'lucide-react';
@@ -496,10 +497,13 @@ const AppContent: React.FC = () => {
         onClose={() => setIsPhonePromptOpen(false)}
       />
 
+      {/* Floating Telegram Support & AI Chat Widget */}
+      <FloatingSupportWidget />
+
       {/* Mobile Quick Conversion Floating Bar (Tap-Tap-Tap) */}
       <div
         style={{ paddingBottom: 'calc(0.625rem + env(safe-area-inset-bottom, 0px))' }}
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#06070a]/95 border-t border-[rgba(255,42,68,0.25)] px-4 pt-2.5 backdrop-blur-xl flex items-center justify-between gap-2.5 shadow-[0_-10px_25px_rgba(0,0,0,0.9)]"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#06070a]/95 border-t border-[rgba(255,42,68,0.25)] px-3 pt-2.5 backdrop-blur-xl flex items-center justify-between gap-2 shadow-[0_-10px_25px_rgba(0,0,0,0.9)]"
       >
         <button
           type="button"
@@ -512,10 +516,11 @@ const AppContent: React.FC = () => {
         <button
           type="button"
           onClick={() => handleOpenOnboarding('TRADER')}
-          className="flex-1 rounded-xl bg-[#141722] hover:bg-[#1a1e2b] border border-[rgba(255,42,68,0.4)] py-2.5 px-3 text-xs font-bold text-white shadow-md flex items-center justify-center gap-1.5 font-sans active:scale-95 transition cursor-pointer"
+          className="flex-1 rounded-xl bg-gradient-to-r from-[#1c1829] to-[#12141c] hover:bg-[#1a1e2b] border border-[#ff2a44]/60 py-2.5 px-2 text-xs font-bold text-white shadow-md flex items-center justify-center gap-1 font-sans active:scale-95 transition cursor-pointer"
         >
-          <Zap className="h-4 w-4 text-[#ff2a44]" />
-          <span>Signallar (100k)</span>
+          <span className="text-sm">👑</span>
+          <span>VIP (100k)</span>
+          <span className="text-[10px] line-through text-rose-400 font-bold opacity-80 font-mono ml-0.5">900k</span>
         </button>
       </div>
     </div>

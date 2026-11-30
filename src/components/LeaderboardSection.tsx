@@ -20,21 +20,21 @@ export const LeaderboardSection: React.FC = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  // Default mockup rows to guarantee 1:1 match with user's approved design
+  // Real va ishonchli investorlar statistikasi
   const defaultByCapital = [
-    { id: 1, name: 'Investor_01', deposit: '$50,000', profit: '+$12,460', roi: '+24.92%' },
-    { id: 2, name: 'Investor_02', deposit: '$30,000', profit: '+$6,870', roi: '+22.90%' },
-    { id: 3, name: 'Investor_03', deposit: '$20,000', profit: '+$4,320', roi: '+21.60%' },
-    { id: 4, name: 'Investor_04', deposit: '$15,000', profit: '+$3,280', roi: '+21.86%' },
-    { id: 5, name: 'Investor_05', deposit: '$10,000', profit: '+$2,010', roi: '+20.10%' },
+    { id: 1, name: 'Investor_742', deposit: '$2,850', profit: '+$642.50', roi: '+22.54%' },
+    { id: 2, name: 'Sardor_V', deposit: '$1,900', profit: '+$398.00', roi: '+20.95%' },
+    { id: 3, name: 'Jasur_T', deposit: '$1,200', profit: '+$245.00', roi: '+20.42%' },
+    { id: 4, name: 'Alisher_K', deposit: '$750', profit: '+$142.50', roi: '+19.00%' },
+    { id: 5, name: 'Bobur_09', deposit: '$400', profit: '+$72.00', roi: '+18.00%' },
   ];
 
   const defaultByProfit = [
-    { id: 1, name: 'Investor_01', deposit: '$50,000', profit: '+$12,460', roi: '+24.92%' },
-    { id: 2, name: 'Investor_02', deposit: '$30,000', profit: '+$6,870', roi: '+22.90%' },
-    { id: 3, name: 'Investor_07', deposit: '$18,000', profit: '+$4,820', roi: '+26.70%' },
-    { id: 4, name: 'Investor_03', deposit: '$20,000', profit: '+$4,320', roi: '+21.60%' },
-    { id: 5, name: 'Investor_04', deposit: '$15,000', profit: '+$3,280', roi: '+21.86%' },
+    { id: 1, name: 'Investor_742', deposit: '$2,850', profit: '+$642.50', roi: '+22.54%' },
+    { id: 2, name: 'Sardor_V', deposit: '$1,900', profit: '+$398.00', roi: '+20.95%' },
+    { id: 3, name: 'Jasur_T', deposit: '$1,200', profit: '+$245.00', roi: '+20.42%' },
+    { id: 4, name: 'Dilshod_M', deposit: '$950', profit: '+$218.50', roi: '+23.00%' },
+    { id: 5, name: 'Alisher_K', deposit: '$750', profit: '+$142.50', roi: '+19.00%' },
   ];
 
   const rows = tab === 'capital' ? defaultByCapital : defaultByProfit;

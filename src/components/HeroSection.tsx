@@ -91,23 +91,33 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               Tahlil, signal, ta'lim va kapital boshqaruvi — barchasi bir platformada.
             </p>
 
-            {/* 4. Action Buttons matching Mockup */}
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            {/* 4. Action Buttons matching Mockup + Direct AI Chat */}
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
               <button
                 type="button"
                 onClick={() => onOpenOnboarding()}
-                className="rounded-full bg-gradient-to-r from-[#ff2a44] to-[#d60029] hover:from-[#ff4158] hover:to-[#ff2a44] px-7 py-3.5 text-sm sm:text-base font-bold text-white shadow-[0_0_30px_rgba(255,42,68,0.45)] transition-all hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2.5 font-sans"
+                className="rounded-full bg-gradient-to-r from-[#ff2a44] to-[#d60029] hover:from-[#ff4158] hover:to-[#ff2a44] px-6 sm:px-7 py-3.5 text-sm sm:text-base font-bold text-white shadow-[0_0_30px_rgba(255,42,68,0.45)] transition-all hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2 font-sans"
               >
                 <span>AI ni ishlatish</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
 
+              <a
+                href="https://t.me/xorazmforexadminAI_bot"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full bg-[#12141c]/90 hover:bg-[#1a2338] border border-cyan-500/40 hover:border-cyan-400 px-5 sm:px-6 py-3.5 text-sm sm:text-base font-bold text-cyan-300 hover:text-white transition-all shadow-[0_0_20px_rgba(6,182,212,0.2)] hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2 font-sans"
+              >
+                <Bot className="h-4 w-4 text-cyan-400" />
+                <span>AI bilan Gaplashish</span>
+              </a>
+
               <button
                 type="button"
                 onClick={scrollToHowItWorks}
-                className="rounded-full bg-[#12141c]/90 hover:bg-[#1a1e2b] border border-white/10 hover:border-[rgba(255,42,68,0.35)] px-6 py-3.5 text-sm sm:text-base font-semibold text-white transition-all cursor-pointer flex items-center gap-2"
+                className="rounded-full bg-[#12141c]/90 hover:bg-[#1a1e2b] border border-white/10 hover:border-[rgba(255,42,68,0.35)] px-5 py-3.5 text-sm font-semibold text-white/90 hover:text-white transition-all cursor-pointer flex items-center gap-2"
               >
-                <Play className="h-4 w-4 fill-current text-white/80" />
+                <Play className="h-3.5 w-3.5 fill-current text-white/80" />
                 <span>Qanday ishlaydi?</span>
               </button>
             </div>

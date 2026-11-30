@@ -15,7 +15,8 @@ interface DepositModalProps {
 
 export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, initialPool, initialAmountUsd, onClose, onSuccess }) => {
   const [card, setCard] = useState<P2PCardSetting | null>(null);
-  const [pools, setPools] = useState<InvestmentPool[]>([]);
+  const [methods, setMethods] = useState<P2PCardSetting[]>([]);
+  const [selectedMethodId, setSelectedMethodId] = useState<number | null>(null);
   const [destination, setDestination] = useState<string>('wallet');
   const [amountUsd, setAmountUsd] = useState<number>(initialAmountUsd || 100);
   const [copied, setCopied] = useState(false);
@@ -33,19 +34,19 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, initialPool,
       if (initialAmountUsd && initialAmountUsd > 0) {
         setAmountUsd(initialAmountUsd);
       }
+      setDestination('wallet');
       api.get('/billing/card-details/')
-        .then((res) => setCard(res.data))
+        .then((res) => {
+          setCard(res.data);
+          const methodList: P2PCardSetting[] = res.data.methods && res.data.methods.length > 0 ? res.data.methods : [res.data];
+          setMethods(methodList);
+          if (methodList.length > 0) {
+            setSelectedMethodId(methodList[0].id);
+          }
+        })
         .catch((err) => console.error("Card fetch error:", err));
-      api.get('/invest/pools/')
-        .then((res) => setPools(res.data))
-        .catch((err) => console.error("Pools fetch error:", err));
-      if (initialPool) {
-        setDestination(String(initialPool.id));
-      } else {
-        setDestination('wallet');
-      }
     }
-  }, [isOpen, initialPool, initialAmountUsd]);
+  }, [isOpen, initialAmountUsd]);
 
   const modalRef = useModalKeyEvents<HTMLDivElement>({
     isOpen,
@@ -55,12 +56,15 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, initialPool,
 
   if (!isRendered) return null;
 
-  const rate = card ? parseFloat(card.exchange_rate_usd_uzs) : 12800;
+  const selectedMethod: P2PCardSetting | null = methods.find((m) => m.id === selectedMethodId) || card || (methods.length > 0 ? methods[0] : null);
+  const rate = selectedMethod?.exchange_rate_usd_uzs ? parseFloat(selectedMethod.exchange_rate_usd_uzs) : 12800;
   const amountUzs = amountUsd * rate;
+  const isUsdt = selectedMethod?.payment_type === 'USDT' || selectedMethod?.bank_name?.toLowerCase().includes('usdt');
 
-  const handleCopyCard = () => {
-    if (card?.card_number) {
-      navigator.clipboard.writeText(card.card_number);
+  const handleCopy = () => {
+    const textToCopy = selectedMethod?.card_number || card?.card_number || '';
+    if (textToCopy) {
+      navigator.clipboard.writeText(textToCopy);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
@@ -79,14 +83,12 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, initialPool,
     const formData = new FormData();
     formData.append('amount_usd', amountUsd.toString());
     formData.append('amount_uzs', amountUzs.toString());
-    formData.append('card_used', `${card?.bank_name} - ${card?.card_number}`);
+    formData.append(
+      'card_used',
+      `${selectedMethod?.bank_name || selectedMethod?.payment_type || 'Karta'} - ${selectedMethod?.card_number} (${selectedMethod?.card_holder})`
+    );
     formData.append('receipt_image', file);
-    if (destination === 'wallet') {
-      formData.append('credit_to_wallet', 'true');
-    } else {
-      formData.append('credit_to_wallet', 'false');
-      formData.append('target_pool_id', destination);
-    }
+    formData.append('credit_to_wallet', 'true');
 
     try {
       await api.post('/billing/deposit/create/', formData, {
@@ -118,7 +120,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, initialPool,
           <X className="h-5 w-5" />
         </button>
 
-        <div className="flex items-center gap-3 mb-6 pb-4 border-b border-white/10">
+        <div className="flex items-center gap-3 mb-5 pb-4 border-b border-white/10">
           <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-[#ff2a44]/15 border border-[#ff2a44]/35 text-[#ff2a44] shrink-0">
             <CreditCard className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
@@ -127,7 +129,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, initialPool,
               Sarmoya Kiritish (Depozit)
             </h3>
             <span className="text-xs text-[#9ca3af] font-sans block truncate">
-              Kartaga o‘tkazing va to‘lov chekini yuklang
+              To‘lov usulini tanlang, o‘tkazing va chekni yuklang
             </span>
           </div>
         </div>
@@ -139,27 +141,69 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, initialPool,
           </div>
         )}
 
-        {/* Card info box */}
-        <div className="rounded-2xl border border-[rgba(255,42,68,0.2)] bg-[#0d0f15] p-4 space-y-3 mb-5 shadow-inner">
+        {/* Payment Methods Selector Tabs */}
+        {methods.length > 0 && (
+          <div className="mb-4">
+            <label className="block text-xs font-mono font-bold uppercase text-[#9ca3af] mb-2">
+              To‘lov Tizimini Tanlang:
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {methods.map((m) => {
+                const isSelected = (selectedMethod?.id === m.id) || (!selectedMethodId && m.id === methods[0]?.id);
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setSelectedMethodId(m.id)}
+                    className={`p-2.5 rounded-xl border text-xs font-mono font-bold transition cursor-pointer flex flex-col items-center justify-center text-center gap-1 ${
+                      isSelected
+                        ? 'border-[#ff2a44] bg-[#ff2a44]/20 text-white shadow-md shadow-[#ff2a44]/20 ring-1 ring-[#ff2a44]/40'
+                        : 'border-white/10 bg-[#0d0f15] text-[#9ca3af] hover:border-white/20 hover:text-white'
+                    }`}
+                  >
+                    <span className="text-sm">
+                      {m.payment_type === 'USDT' ? '💎' : m.payment_type === 'PAYNET' ? '📱' : '💳'}
+                    </span>
+                    <span className="truncate w-full text-[11px] leading-tight font-sans">
+                      {m.bank_name || m.payment_type}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Selected Payment Method Info Box */}
+        <div className="rounded-2xl border border-[rgba(255,42,68,0.25)] bg-[#0d0f15] p-4 space-y-3 mb-5 shadow-inner">
           <div className="flex items-center justify-between gap-2 text-xs text-[#9ca3af] font-mono font-bold uppercase">
-            <span className="truncate">To‘lov Qabul Qiluvchi Karta</span>
-            <span className="text-emerald-400 font-mono font-bold whitespace-nowrap shrink-0">
-              1 USD = {rate.toLocaleString()} UZS
+            <span className="truncate">
+              {isUsdt ? "USDT (TRC-20) Hamyon Manzili" : "To‘lov Qabul Qiluvchi Karta"}
             </span>
+            {!isUsdt && (
+              <span className="text-emerald-400 font-mono font-bold whitespace-nowrap shrink-0">
+                1 USD = {rate.toLocaleString()} UZS
+              </span>
+            )}
+            {isUsdt && (
+              <span className="text-cyan-400 font-mono font-bold whitespace-nowrap shrink-0">
+                Tarmoq: TRC-20
+              </span>
+            )}
           </div>
 
-          <div className="flex items-center justify-between bg-black/40 rounded-xl p-3.5 border border-white/10 gap-3">
-            <div className="min-w-0">
-              <span className="block font-mono text-sm sm:text-base font-bold text-white tracking-wider truncate">
-                {card?.card_number || "8600 5704 1234 5678"}
+          <div className="flex items-center justify-between bg-black/50 rounded-xl p-3.5 border border-white/10 gap-3">
+            <div className="min-w-0 flex-1">
+              <span className="block font-mono text-xs sm:text-sm font-bold text-white tracking-wider break-all select-all">
+                {selectedMethod?.card_number || card?.card_number || "5614683516220100"}
               </span>
-              <span className="block text-xs font-sans text-[#9ca3af] mt-0.5 truncate">
-                {card?.card_holder || "SARDORBEK VAISOV"} ({card?.bank_name || "Uzcard"})
+              <span className="block text-xs font-sans text-[#9ca3af] mt-1 truncate">
+                {selectedMethod?.card_holder || card?.card_holder || "Vaisova M"} ({selectedMethod?.bank_name || card?.bank_name || "UZCARD / HUMO"})
               </span>
             </div>
             <button
               type="button"
-              onClick={handleCopyCard}
+              onClick={handleCopy}
               className="py-1.5 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center gap-1.5 font-mono text-xs cursor-pointer whitespace-nowrap shrink-0 transition"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-400 shrink-0" /> : <Copy className="h-3.5 w-3.5 text-[#ff2a44] shrink-0" />}
@@ -169,6 +213,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, initialPool,
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Destination Pool Selector */}
           <div>
             <label className="block text-xs font-mono font-bold uppercase text-[#9ca3af] mb-1.5">
               Qayerga Yo‘naltirilsin?
@@ -181,18 +226,35 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, initialPool,
               <option value="wallet" className="bg-[#090b10] text-white">
                 Umumiy Savdo G'aznasi (Asosiy Balans)
               </option>
-              {pools.map((p) => (
-                <option key={p.id} value={String(p.id)} className="bg-[#090b10] text-white">
-                  {p.name} ({p.trader_name})
-                </option>
-              ))}
+              <option value="copytrade_soon" disabled className="bg-[#090b10] text-[#6b7280]">
+                XF CopyTrade Master Pool (Sardorbek Vaisov) — Tez orada kutilmoqda
+              </option>
             </select>
           </div>
 
+          {/* Amount input */}
           <div>
-            <label className="block text-xs font-mono font-bold uppercase text-[#9ca3af] mb-1.5">
-              Sarmoya Summasi (USD):
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-mono font-bold uppercase text-[#9ca3af]">
+                Sarmoya Summasi (USD):
+              </label>
+              {/* Presets */}
+              <div className="flex gap-1">
+                {[50, 100, 250, 500, 1000].map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => setAmountUsd(amt)}
+                    className={`px-1.5 py-0.5 rounded text-[10px] font-mono transition cursor-pointer ${
+                      amountUsd === amt ? 'bg-[#ff2a44] text-white font-bold' : 'bg-white/5 text-[#9ca3af] hover:text-white'
+                    }`}
+                  >
+                    ${amt}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="relative">
               <span className="absolute left-3.5 top-3 text-[#ff2a44] font-mono font-bold">$</span>
               <input
@@ -205,12 +267,22 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, initialPool,
                 className="w-full rounded-xl border border-white/10 bg-[#0d0f15] py-3 pl-8 pr-4 text-sm text-white font-mono font-bold focus:border-[#ff2a44] focus:outline-none"
               />
             </div>
-            <span className="block mt-1 text-xs text-[#9ca3af] font-sans">
-              To‘lanadigan so‘m miqdori:{' '}
-              <strong className="text-emerald-400 font-mono">
-                {amountUzs.toLocaleString('uz-UZ')} UZS
-              </strong>
-            </span>
+
+            {isUsdt ? (
+              <span className="block mt-1.5 text-xs text-cyan-400 font-sans">
+                To‘lanadigan USDT miqdori:{' '}
+                <strong className="font-mono font-bold text-white">
+                  {amountUsd} USDT (TRC-20)
+                </strong>
+              </span>
+            ) : (
+              <span className="block mt-1.5 text-xs text-[#9ca3af] font-sans">
+                To‘lanadigan so‘m miqdori:{' '}
+                <strong className="text-emerald-400 font-mono font-bold">
+                  {amountUzs.toLocaleString('uz-UZ')} UZS
+                </strong>
+              </span>
+            )}
           </div>
 
           {/* Upload receipt */}
