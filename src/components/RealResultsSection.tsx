@@ -1,14 +1,30 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { api } from '../services/api';
+import { LiveStats } from '../types';
 import {
-  TrendingUp,
   Target,
   Zap,
   ArrowUpRight,
-  ArrowDownRight,
-  ShieldCheck
+  ArrowDownRight
 } from 'lucide-react';
 
 export const RealResultsSection: React.FC = () => {
+  const [stats, setStats] = useState<LiveStats | null>(null);
+
+  useEffect(() => {
+    api.get('/invest/live-stats/')
+      .then((res) => {
+        if (res.data) setStats(res.data);
+      })
+      .catch(() => {});
+  }, []);
+
+  const totalTrades = stats?.total_trades_count ?? 0;
+  const winTrades = stats?.winning_trades_count ?? 0;
+  const lossTrades = stats?.losing_trades_count ?? 0;
+  const winRate = stats?.win_rate ?? 0;
+  const roiStr = stats?.average_monthly_roi ?? '0.00%';
+
   return (
     <section id="statistika" className="relative py-12 sm:py-16 bg-[#06070a] text-white">
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 z-10">
@@ -27,17 +43,17 @@ export const RealResultsSection: React.FC = () => {
                   </h3>
                   <span className="rounded-full bg-white/5 border border-white/10 px-3 py-1 text-xs font-mono text-[#9ca3af] flex items-center gap-1.5">
                     <Zap className="h-3 w-3 text-[#ff2a44]" />
-                    So'nggi 3 oy
+                    Jonli baza statistikasi
                   </span>
                 </div>
               </div>
 
               <div>
                 <span className="text-3xl sm:text-5xl font-black font-['Unbounded',sans-serif] text-emerald-400 drop-shadow-[0_0_20px_rgba(16,185,129,0.35)] block">
-                  +48.75%
+                  {roiStr}
                 </span>
                 <span className="text-xs sm:text-sm text-[#9ca3af] font-sans mt-0.5 block">
-                  Umumiy daromad
+                  Umumiy g‘azna daromadliligi (NAV o‘sishi)
                 </span>
               </div>
 
@@ -62,36 +78,35 @@ export const RealResultsSection: React.FC = () => {
                   <line x1="0" y1="110" x2="600" y2="110" stroke="rgba(255,255,255,0.06)" strokeDasharray="4 4" />
                   <line x1="0" y1="150" x2="600" y2="150" stroke="rgba(255,255,255,0.1)" />
 
-                  {/* Area fill */}
-                  <path
-                    d="M 0,140 Q 90,130 160,110 T 320,80 T 450,45 T 600,15 L 600,150 L 0,150 Z"
-                    fill="url(#realProfitGrad)"
-                  />
-
-                  {/* Line curve with glow */}
-                  <path
-                    d="M 0,140 Q 90,130 160,110 T 320,80 T 450,45 T 600,15"
-                    fill="none"
-                    stroke="#10b981"
-                    strokeWidth="3.5"
-                    filter="url(#greenGlow)"
-                  />
-
-                  {/* End node pulse */}
-                  <circle cx="600" cy="15" r="5" fill="#10b981" />
-                  <circle cx="600" cy="15" r="9" fill="#10b981" opacity="0.3" className="animate-ping" />
+                  {totalTrades > 0 ? (
+                    <>
+                      <path
+                        d="M 0,140 Q 90,130 160,110 T 320,80 T 450,45 T 600,15 L 600,150 L 0,150 Z"
+                        fill="url(#realProfitGrad)"
+                      />
+                      <path
+                        d="M 0,140 Q 90,130 160,110 T 320,80 T 450,45 T 600,15"
+                        fill="none"
+                        stroke="#10b981"
+                        strokeWidth="3.5"
+                        filter="url(#greenGlow)"
+                      />
+                      <circle cx="600" cy="15" r="5" fill="#10b981" />
+                    </>
+                  ) : (
+                    <line x1="0" y1="148" x2="600" y2="148" stroke="#10b981" strokeWidth="2.5" strokeDasharray="6 6" />
+                  )}
                 </svg>
 
                 {/* X-Axis labels */}
                 <div className="flex justify-between text-[11px] font-mono text-[#9ca3af] pt-2 px-1">
-                  <span>Sentabr</span>
-                  <span>Oktabr</span>
-                  <span>Noyabr</span>
+                  <span>Boshlanishi</span>
+                  <span>Joriy davr</span>
                 </div>
               </div>
             </div>
 
-            {/* Right Column: 4 Key Trading Metrics matching Mockup */}
+            {/* Right Column: 4 Key Trading Metrics */}
             <div className="lg:col-span-4 grid grid-cols-2 gap-3 sm:gap-4">
               
               {/* Metric 1: Win Rate */}
@@ -101,7 +116,7 @@ export const RealResultsSection: React.FC = () => {
                   <span className="text-xs font-sans">Win Rate</span>
                 </div>
                 <span className="text-2xl font-black font-['Unbounded',sans-serif] text-emerald-400 block">
-                  78.4%
+                  {winRate}%
                 </span>
               </div>
 
@@ -112,7 +127,7 @@ export const RealResultsSection: React.FC = () => {
                   <span className="text-xs font-sans">Umumiy savdo</span>
                 </div>
                 <span className="text-2xl font-black font-['Unbounded',sans-serif] text-white block">
-                  146
+                  {totalTrades}
                 </span>
               </div>
 
@@ -123,7 +138,7 @@ export const RealResultsSection: React.FC = () => {
                   <span className="text-xs font-sans">Foydali savdo</span>
                 </div>
                 <span className="text-2xl font-black font-['Unbounded',sans-serif] text-emerald-400 block">
-                  114
+                  {winTrades}
                 </span>
               </div>
 
@@ -134,7 +149,7 @@ export const RealResultsSection: React.FC = () => {
                   <span className="text-xs font-sans">Zararli savdo</span>
                 </div>
                 <span className="text-2xl font-black font-['Unbounded',sans-serif] text-rose-400 block">
-                  32
+                  {lossTrades}
                 </span>
               </div>
 

@@ -76,19 +76,24 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, initialPool,
       setError("Iltimos, to‘lov cheki rasmini yuklang.");
       return;
     }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Chek fayli hajmi 5 MB dan oshmasligi kerak.");
+      return;
+    }
 
     setLoading(true);
     setError(null);
 
     const formData = new FormData();
     formData.append('amount_usd', amountUsd.toString());
-    formData.append('amount_uzs', amountUzs.toString());
+    formData.append('amount_uzs', Math.round(amountUzs).toString());
     formData.append(
       'card_used',
       `${selectedMethod?.bank_name || selectedMethod?.payment_type || 'Karta'} - ${selectedMethod?.card_number} (${selectedMethod?.card_holder})`
     );
     formData.append('receipt_image', file);
-    formData.append('credit_to_wallet', 'true');
+    formData.append('credit_to_wallet', 'false');
+    formData.append('target_pool_id', String(initialPool?.id || 1));
 
     try {
       await api.post('/billing/deposit/create/', formData, {
@@ -259,8 +264,8 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, initialPool,
               <span className="absolute left-3.5 top-3 text-[#ff2a44] font-mono font-bold">$</span>
               <input
                 type="number"
-                min="10"
-                step="1"
+                min="8"
+                step="0.5"
                 required
                 value={amountUsd}
                 onChange={(e) => setAmountUsd(Math.max(1, parseFloat(e.target.value) || 0))}
@@ -303,7 +308,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({ isOpen, initialPool,
                 {file ? file.name : "Chek rasmini bu yerga yuklang"}
               </span>
               <span className="block text-[10px] text-[#6b7280] mt-0.5 font-mono">
-                PNG, JPG, JPEG (Maks. 10MB)
+                PNG, JPG, JPEG, PDF (Maks. 5MB)
               </span>
             </div>
           </div>

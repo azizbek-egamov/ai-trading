@@ -11,6 +11,8 @@ export interface UserPositionSummary {
   total_deposited_usd: string;
   total_withdrawn_usd: string;
   total_profit_earned_usd: string;
+  today_profit_usd?: string;
+  weekly_profit_usd?: string;
   referral_earnings_usd: string;
   updated_at: string;
 }
@@ -49,6 +51,8 @@ export interface User {
   total_deposited_usd: string;
   total_withdrawn_usd: string;
   total_profit_earned_usd: string;
+  today_profit_usd?: string;
+  weekly_profit_usd?: string;
   referral_earnings_usd: string;
   invited_users_count?: number;
   invited_users?: Array<{ id: number; full_name: string; phone_masked: string; date: string; xp: number }>;
@@ -240,6 +244,9 @@ export interface LeaderboardUser {
   role: string;
   current_value_usd: string;
   units: string;
+  total_deposited_usd?: string;
+  total_profit_earned_usd?: string;
+  roi_percent?: string;
 }
 
 export interface TraderCabinetData {
@@ -283,6 +290,11 @@ export interface LiveStats {
   total_investors_count: number;
   total_traders_count: number;
   total_payout_usd: number;
+  today_profit_usd?: number;
+  total_trades_count?: number;
+  winning_trades_count?: number;
+  losing_trades_count?: number;
+  win_rate?: number;
   average_monthly_roi: string;
   active_rounds_count: number;
 }

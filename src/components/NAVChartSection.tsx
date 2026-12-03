@@ -11,8 +11,7 @@ interface NAVChartSectionProps {
 
 export const NAVChartSection: React.FC<NAVChartSectionProps> = ({ navHistory, sessions }) => {
   const chartData = (navHistory.length > 0 ? navHistory : [
-    { recorded_at: '2026-11-20', nav: '1.0000' },
-    { recorded_at: '2026-11-21', nav: '1.0058' }
+    { recorded_at: new Date().toISOString(), nav: '1.0000' }
   ]).map((pt, idx) => ({
     name: pt.recorded_at ? new Date(pt.recorded_at).toLocaleDateString('uz-UZ', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : `Nuqta ${idx+1}`,
     nav: parseFloat(pt.nav),

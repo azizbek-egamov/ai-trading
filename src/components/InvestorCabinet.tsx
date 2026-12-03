@@ -57,6 +57,7 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
   const [deposits, setDeposits] = useState<DepositRequest[]>([]);
   const [withdrawals, setWithdrawals] = useState<WithdrawalRequest[]>([]);
   const [ledger, setLedger] = useState<TransactionLedgerItem[]>([]);
+  const [leaderboardData, setLeaderboardData] = useState<{ by_capital: any[]; by_profit?: any[] }>({ by_capital: [], by_profit: [] });
   const [copiedRef, setCopiedRef] = useState(false);
 
   const loadData = () => {
@@ -64,6 +65,7 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
     api.get('/billing/deposit/my/').then((res) => setDeposits(res.data)).catch(console.error);
     api.get('/billing/withdraw/my/').then((res) => setWithdrawals(res.data)).catch(console.error);
     api.get('/billing/ledger/my/').then((res) => setLedger(res.data)).catch(console.error);
+    api.get('/users/leaderboard/').then((res) => setLeaderboardData(res.data || { by_capital: [] })).catch(console.error);
   };
 
   useEffect(() => {
@@ -93,9 +95,9 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
   const totalDeposited = parseFloat(user?.total_deposited_usd || '0') || 0;
   const totalProfit = parseFloat(user?.total_profit_earned_usd || '0') || 0;
 
-  // Real foydadan hisoblangan dinamik ko'rsatkichlar (Yangi foydalanuvchida 0)
-  const todayProfit = totalProfit > 0 ? Number((totalProfit * 0.08).toFixed(2)) : 0;
-  const weeklyProfit = totalProfit > 0 ? Number((totalProfit * 0.35).toFixed(2)) : 0;
+  // Backend'dagi SessionDistribution dan olingan haqiqiy bugungi va haftalik daromad
+  const todayProfit = parseFloat(user?.today_profit_usd || '0') || 0;
+  const weeklyProfit = parseFloat(user?.weekly_profit_usd || '0') || 0;
   const roiPercent = totalDeposited > 0 ? ((totalProfit / totalDeposited) * 100) : 0;
 
   // Mock Signals data matching mockup
@@ -124,14 +126,23 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
     ? lessonsList
     : lessonsList.filter(l => l.category === courseCategory);
 
-  // Leaderboard data (real va ishonchli daromadlar)
-  const leaderboardRows = [
-    { id: 1, name: 'Investor_742', deposit: '$2,850', profit: '+$642.50', roi: '+22.54%' },
-    { id: 2, name: 'Sardor_V', deposit: '$1,900', profit: '+$398.00', roi: '+20.95%' },
-    { id: 3, name: 'Jasur_T', deposit: '$1,200', profit: '+$245.00', roi: '+20.42%' },
-    { id: 4, name: 'Alisher_K', deposit: '$750', profit: '+$142.50', roi: '+19.00%' },
-    { id: 5, name: 'Bobur_09', deposit: '$400', profit: '+$72.00', roi: '+18.00%' },
-  ];
+  // Haqiqiy bazadagi Leaderboard ro'yxati
+  const rawLeaderboard = leaderboardTab === 'capital'
+    ? (leaderboardData.by_capital || [])
+    : (leaderboardData.by_profit && leaderboardData.by_profit.length > 0 ? leaderboardData.by_profit : (leaderboardData.by_capital || []));
+
+  const leaderboardRows = rawLeaderboard.map((u: any) => {
+    const dep = parseFloat(u.total_deposited_usd || u.current_value_usd || '0');
+    const prof = parseFloat(u.total_profit_earned_usd || '0');
+    const roi = parseFloat(u.roi_percent || '0');
+    return {
+      id: u.id,
+      name: u.full_name,
+      deposit: `$${dep.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      profit: `${prof >= 0 ? '+' : '-'}$${Math.abs(prof).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      roi: `${roi >= 0 ? '+' : ''}${roi.toFixed(2)}%`,
+    };
+  });
 
   return (
     <div className="min-h-screen bg-[#06070a] text-white py-6 px-4 sm:px-6 lg:px-8">
@@ -874,27 +885,35 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-white/5">
-                        {leaderboardRows.map((r, idx) => (
-                          <tr key={r.id} className="hover:bg-white/[0.04]">
-                            <td className="py-3 px-3 font-mono font-bold text-white">
-                              {idx + 1}
-                            </td>
-                            <td className="py-3 px-3 font-semibold text-white">
-                              {r.name}
-                            </td>
-                            <td className="py-3 px-3 font-mono text-white">
-                              {r.deposit}
-                            </td>
-                            <td className="py-3 px-3 font-mono text-emerald-400 font-bold">
-                              {r.profit}
-                            </td>
-                            <td className="py-3 px-3 text-right font-mono">
-                              <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-emerald-400 font-bold text-xs">
-                                {r.roi}
-                              </span>
+                        {leaderboardRows.length > 0 ? (
+                          leaderboardRows.map((r, idx) => (
+                            <tr key={r.id} className="hover:bg-white/[0.04]">
+                              <td className="py-3 px-3 font-mono font-bold text-white">
+                                {idx + 1}
+                              </td>
+                              <td className="py-3 px-3 font-semibold text-white">
+                                {r.name}
+                              </td>
+                              <td className="py-3 px-3 font-mono text-white">
+                                {r.deposit}
+                              </td>
+                              <td className="py-3 px-3 font-mono text-emerald-400 font-bold">
+                                {r.profit}
+                              </td>
+                              <td className="py-3 px-3 text-right font-mono">
+                                <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-emerald-400 font-bold text-xs">
+                                  {r.roi}
+                                </span>
+                              </td>
+                            </tr>
+                          ))
+                        ) : (
+                          <tr>
+                            <td colSpan={5} className="py-8 text-center text-xs font-mono text-[#9ca3af]">
+                              Hozircha reytingda faol investorlar mavjud emas.
                             </td>
                           </tr>
-                        ))}
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -958,28 +977,82 @@ export const InvestorCabinet: React.FC<InvestorCabinetProps> = ({
                 </div>
 
                 <div className="space-y-3">
-                  {deposits.length > 0 ? (
-                    deposits.map((d) => (
-                      <div
-                        key={d.id}
-                        className="rounded-xl border border-white/10 bg-[#12141c] p-3.5 flex items-center justify-between text-xs"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
-                            <ArrowDownLeft className="h-4 w-4" />
-                          </div>
-                          <div>
-                            <span className="font-bold text-white block">Sarmoya kiritish</span>
-                            <span className="text-[#9ca3af] font-mono text-[11px]">{d.created_at?.slice(0, 10)}</span>
-                          </div>
-                        </div>
+                  {ledger.length > 0 || deposits.length > 0 || withdrawals.length > 0 ? (
+                    <>
+                      {ledger.map((item) => {
+                        const amt = parseFloat(item.amount_usd || '0');
+                        const isPositive = amt >= 0 && item.tx_type !== 'WITHDRAWAL' && item.tx_type !== 'LOSS_SHARE';
+                        return (
+                          <div
+                            key={`ledger-${item.id}`}
+                            className="rounded-xl border border-white/10 bg-[#12141c] p-3.5 flex items-center justify-between text-xs"
+                          >
+                            <div className="flex items-center gap-3 min-w-0 pr-3">
+                              <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${isPositive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}`}>
+                                {isPositive ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
+                              </div>
+                              <div className="min-w-0">
+                                <span className="font-bold text-white block truncate">{item.description}</span>
+                                <span className="text-[#9ca3af] font-mono text-[11px]">
+                                  {item.tx_type} • {item.created_at?.slice(0, 16).replace('T', ' ')}
+                                </span>
+                              </div>
+                            </div>
 
-                        <div className="text-right">
-                          <span className="font-bold font-mono text-emerald-400 block">${d.amount_usd}</span>
-                          <span className="text-[10px] font-mono uppercase text-[#9ca3af]">{d.status}</span>
+                            <div className="text-right shrink-0">
+                              <span className={`font-bold font-mono block ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                {amt > 0 && isPositive ? '+' : ''}${amt.toFixed(2)}
+                              </span>
+                              <span className="text-[10px] font-mono text-[#9ca3af]">
+                                Qoldiq: ${parseFloat(item.balance_after_usd || '0').toFixed(2)}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                      {deposits.filter((d) => d.status !== 'APPROVED').map((d) => (
+                        <div
+                          key={`dep-${d.id}`}
+                          className="rounded-xl border border-white/10 bg-[#12141c] p-3.5 flex items-center justify-between text-xs"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/20 text-amber-400">
+                              <Clock className="h-4 w-4" />
+                            </div>
+                            <div>
+                              <span className="font-bold text-white block">Sarmoya kiritish ({d.deposit_id})</span>
+                              <span className="text-[#9ca3af] font-mono text-[11px]">{d.created_at?.slice(0, 10)}</span>
+                            </div>
+                          </div>
+
+                          <div className="text-right">
+                            <span className="font-bold font-mono text-amber-400 block">${d.amount_usd}</span>
+                            <span className="text-[10px] font-mono uppercase text-[#9ca3af]">{d.status}</span>
+                          </div>
                         </div>
-                      </div>
-                    ))
+                      ))}
+                      {withdrawals.filter((w) => w.status === 'PENDING' || w.status === 'REJECTED').map((w) => (
+                        <div
+                          key={`wth-${w.id}`}
+                          className="rounded-xl border border-white/10 bg-[#12141c] p-3.5 flex items-center justify-between text-xs"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-500/20 text-rose-400">
+                              <ArrowUpRight className="h-4 w-4" />
+                            </div>
+                            <div>
+                              <span className="font-bold text-white block">Pul yechish so'rovi ({w.withdrawal_id})</span>
+                              <span className="text-[#9ca3af] font-mono text-[11px]">{w.created_at?.slice(0, 10)}</span>
+                            </div>
+                          </div>
+
+                          <div className="text-right">
+                            <span className="font-bold font-mono text-rose-400 block">-${w.amount_usd}</span>
+                            <span className="text-[10px] font-mono uppercase text-[#9ca3af]">{w.status}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </>
                   ) : (
                     <div className="py-10 text-center text-[#9ca3af] text-xs font-mono">
                       Hozircha hech qanday operatsiya amalga oshirilmagan.

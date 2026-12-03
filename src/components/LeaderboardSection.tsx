@@ -5,8 +5,9 @@ import { Crown, Medal, Trophy, TrendingUp } from 'lucide-react';
 
 export const LeaderboardSection: React.FC = () => {
   const [tab, setTab] = useState<'capital' | 'profit'>('capital');
-  const [data, setData] = useState<{ by_capital: LeaderboardUser[]; by_xp: LeaderboardUser[] }>({
+  const [data, setData] = useState<{ by_capital: LeaderboardUser[]; by_profit?: LeaderboardUser[]; by_xp: LeaderboardUser[] }>({
     by_capital: [],
+    by_profit: [],
     by_xp: []
   });
   const [loading, setLoading] = useState(true);
@@ -20,24 +21,22 @@ export const LeaderboardSection: React.FC = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  // Real va ishonchli investorlar statistikasi
-  const defaultByCapital = [
-    { id: 1, name: 'Investor_742', deposit: '$2,850', profit: '+$642.50', roi: '+22.54%' },
-    { id: 2, name: 'Sardor_V', deposit: '$1,900', profit: '+$398.00', roi: '+20.95%' },
-    { id: 3, name: 'Jasur_T', deposit: '$1,200', profit: '+$245.00', roi: '+20.42%' },
-    { id: 4, name: 'Alisher_K', deposit: '$750', profit: '+$142.50', roi: '+19.00%' },
-    { id: 5, name: 'Bobur_09', deposit: '$400', profit: '+$72.00', roi: '+18.00%' },
-  ];
+  const rawList = tab === 'capital'
+    ? (data.by_capital || [])
+    : (data.by_profit && data.by_profit.length > 0 ? data.by_profit : (data.by_capital || []));
 
-  const defaultByProfit = [
-    { id: 1, name: 'Investor_742', deposit: '$2,850', profit: '+$642.50', roi: '+22.54%' },
-    { id: 2, name: 'Sardor_V', deposit: '$1,900', profit: '+$398.00', roi: '+20.95%' },
-    { id: 3, name: 'Jasur_T', deposit: '$1,200', profit: '+$245.00', roi: '+20.42%' },
-    { id: 4, name: 'Dilshod_M', deposit: '$950', profit: '+$218.50', roi: '+23.00%' },
-    { id: 5, name: 'Alisher_K', deposit: '$750', profit: '+$142.50', roi: '+19.00%' },
-  ];
-
-  const rows = tab === 'capital' ? defaultByCapital : defaultByProfit;
+  const rows = rawList.map((u) => {
+    const dep = parseFloat(u.total_deposited_usd || u.current_value_usd || '0');
+    const prof = parseFloat(u.total_profit_earned_usd || '0');
+    const roi = parseFloat(u.roi_percent || '0');
+    return {
+      id: u.id,
+      name: u.full_name,
+      deposit: `$${dep.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      profit: `${prof >= 0 ? '+' : '-'}$${Math.abs(prof).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      roi: `${roi >= 0 ? '+' : ''}${roi.toFixed(2)}%`,
+    };
+  });
 
   const getRankBadge = (idx: number) => {
     if (idx === 0) return <Crown className="h-5 w-5 text-amber-400 drop-shadow-[0_0_10px_rgba(245,158,11,0.6)]" />;
@@ -107,34 +106,42 @@ export const LeaderboardSection: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5 text-xs sm:text-sm">
-                {rows.map((row, idx) => (
-                  <tr
-                    key={row.id}
-                    className="hover:bg-white/[0.04] transition group"
-                  >
-                    <td className="py-4 px-4 sm:px-6 font-mono font-bold">
-                      <div className="flex items-center">
-                        {getRankBadge(idx)}
-                      </div>
-                    </td>
-                    <td className="py-4 px-4 sm:px-6 font-semibold text-white">
-                      <span className="font-['Unbounded',sans-serif] text-xs sm:text-sm">
-                        {row.name}
-                      </span>
-                    </td>
-                    <td className="py-4 px-4 sm:px-6 font-mono font-bold text-white">
-                      {row.deposit}
-                    </td>
-                    <td className="py-4 px-4 sm:px-6 font-mono font-bold text-emerald-400">
-                      {row.profit}
-                    </td>
-                    <td className="py-4 px-4 sm:px-6 text-right font-mono">
-                      <span className="inline-block rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-400 shadow-sm">
-                        {row.roi}
-                      </span>
+                {rows.length > 0 ? (
+                  rows.map((row, idx) => (
+                    <tr
+                      key={row.id}
+                      className="hover:bg-white/[0.04] transition group"
+                    >
+                      <td className="py-4 px-4 sm:px-6 font-mono font-bold">
+                        <div className="flex items-center">
+                          {getRankBadge(idx)}
+                        </div>
+                      </td>
+                      <td className="py-4 px-4 sm:px-6 font-semibold text-white">
+                        <span className="font-['Unbounded',sans-serif] text-xs sm:text-sm">
+                          {row.name}
+                        </span>
+                      </td>
+                      <td className="py-4 px-4 sm:px-6 font-mono font-bold text-white">
+                        {row.deposit}
+                      </td>
+                      <td className="py-4 px-4 sm:px-6 font-mono font-bold text-emerald-400">
+                        {row.profit}
+                      </td>
+                      <td className="py-4 px-4 sm:px-6 text-right font-mono">
+                        <span className="inline-block rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-400 shadow-sm">
+                          {row.roi}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={5} className="py-10 text-center text-xs font-mono text-[#9ca3af]">
+                      {loading ? "Yuklanmoqda..." : "Hozircha reytingda faol investorlar mavjud emas."}
                     </td>
                   </tr>
-                ))}
+                )}
               </tbody>
             </table>
           </div>

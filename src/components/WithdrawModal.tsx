@@ -26,12 +26,14 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({ isOpen, onClose, o
   });
 
   const positions = (user?.positions || []).filter((p) => parseFloat(p.units) > 0);
-  const walletBalance = parseFloat(user?.wallet_balance_usd || '0');
+  const walletBalance = parseFloat(user?.wallet_balance_usd || '0') || 0;
 
   useEffect(() => {
     if (isOpen) {
       setError(null);
-      if (walletBalance > 0) {
+      if (positions.length > 0 && parseFloat(positions[0].current_value_usd) > 0) {
+        setSource(String(positions[0].pool_id));
+      } else if (walletBalance > 0) {
         setSource('wallet');
       } else if (positions.length > 0) {
         setSource(String(positions[0].pool_id));
@@ -39,7 +41,7 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({ isOpen, onClose, o
         setSource('wallet');
       }
     }
-  }, [isOpen]);
+  }, [isOpen, user?.wallet_balance_usd, positions.length]);
 
   const modalRef = useModalKeyEvents<HTMLDivElement>({
     isOpen,
@@ -51,7 +53,7 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({ isOpen, onClose, o
 
   const selectedPos = positions.find((p) => String(p.pool_id) === source);
   const currentBalance = source === 'wallet'
-    ? (user?.current_value_usd ? parseFloat(user.current_value_usd) : walletBalance)
+    ? walletBalance
     : parseFloat(selectedPos?.current_value_usd || '0.00');
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -130,6 +132,28 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({ isOpen, onClose, o
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {(positions.length > 0 || walletBalance > 0) && (
+            <div>
+              <label className="block text-xs font-mono font-bold uppercase text-[#9ca3af] mb-1.5">
+                Qayerdan Yechilsin?
+              </label>
+              <select
+                value={source}
+                onChange={(e) => setSource(e.target.value)}
+                className="w-full rounded-xl border border-white/10 bg-[#0d0f15] py-3 px-4 text-xs text-white font-sans focus:border-[#ff2a44] focus:outline-none"
+              >
+                {positions.map((pos) => (
+                  <option key={pos.pool_id} value={String(pos.pool_id)} className="bg-[#090b10] text-white">
+                    {pos.pool_name} — Mavjud: ${parseFloat(pos.current_value_usd).toFixed(2)}
+                  </option>
+                ))}
+                <option value="wallet" className="bg-[#090b10] text-white">
+                  Shaxsiy Hamyon — Mavjud: ${walletBalance.toFixed(2)}
+                </option>
+              </select>
+            </div>
+          )}
+
           <div>
             <label className="block text-xs font-mono font-bold uppercase text-[#9ca3af] mb-1.5">
               Yechiladigan Summa (USD):
@@ -138,8 +162,8 @@ export const WithdrawModal: React.FC<WithdrawModalProps> = ({ isOpen, onClose, o
               <span className="absolute left-3.5 top-3 text-[#ff2a44] font-mono font-bold">$</span>
               <input
                 type="number"
-                min="10"
-                step="1"
+                min="1"
+                step="0.01"
                 required
                 value={amountUsd}
                 onChange={(e) => setAmountUsd(Math.max(1, parseFloat(e.target.value) || 0))}

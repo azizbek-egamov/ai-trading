@@ -45,7 +45,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   }, []);
 
   const totalAum = pool ? parseFloat(pool.total_equity_usd) : (liveStats.total_aum_usd || 0);
-  const activeInvestors = pool?.total_investors_count || liveStats.total_investors_count || 0;
+  const activeInvestors = pool ? pool.total_investors_count : (liveStats.total_investors_count || 0);
+  const todayProfit = liveStats.today_profit_usd ?? 0;
+  const totalTrades = liveStats.total_trades_count ?? 0;
 
   const scrollToHowItWorks = () => {
     const el = document.getElementById('how-it-works');
@@ -175,7 +177,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 Bugungi daromad
               </span>
               <span className="text-base sm:text-xl font-black font-['Unbounded',sans-serif] text-emerald-400 truncate block">
-                +$85.20
+                {todayProfit > 0 ? `+$${todayProfit.toFixed(2)}` : todayProfit < 0 ? `-$${Math.abs(todayProfit).toFixed(2)}` : '$0.00'}
               </span>
             </div>
           </div>
@@ -205,7 +207,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 Umumiy savdolar
               </span>
               <span className="text-base sm:text-xl font-black font-['Unbounded',sans-serif] text-white truncate block">
-                146
+                {totalTrades}
               </span>
             </div>
           </div>

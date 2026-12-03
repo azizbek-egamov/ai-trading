@@ -14,12 +14,12 @@ import {
 
 export const LivePulseTicker: React.FC = () => {
   const [stats, setStats] = useState<LiveStats>({
-    total_aum_usd: 1248650,
-    total_investors_count: 1420,
-    total_traders_count: 28,
-    total_payout_usd: 384200,
-    average_monthly_roi: '+14.8%',
-    active_rounds_count: 3,
+    total_aum_usd: 0,
+    total_investors_count: 0,
+    total_traders_count: 1,
+    total_payout_usd: 0,
+    average_monthly_roi: '0.00%',
+    active_rounds_count: 1,
   });
 
   const [activities, setActivities] = useState<LiveActivityItem[]>([]);

@@ -419,7 +419,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     {user?.full_name}
                   </span>
                   <span className="text-[10px] text-emerald-400 font-mono font-bold">
-                    ${user?.current_value_usd || '0.00'}
+                    ${(parseFloat(user?.current_value_usd || '0') + parseFloat(user?.wallet_balance_usd || '0')).toFixed(2)}
                   </span>
                 </div>
                 <ChevronDown className={`h-3 w-3 text-[#9ca3af] transition-transform duration-200 ${userDropdownOpen ? 'rotate-180 text-[#ff2a44]' : ''}`} />
@@ -605,7 +605,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </div>
                 <div className="mt-2.5 flex items-center justify-between text-xs font-mono">
                   <span className="text-[#9ca3af]">Balans:</span>
-                  <span className="font-bold text-emerald-400 text-sm">${user?.current_value_usd || '0.00'}</span>
+                  <span className="font-bold text-emerald-400 text-sm">
+                    ${(parseFloat(user?.current_value_usd || '0') + parseFloat(user?.wallet_balance_usd || '0')).toFixed(2)}
+                  </span>
                 </div>
                 <button
                   onClick={() => {
